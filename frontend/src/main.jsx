@@ -5,5 +5,17 @@ import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { AppProvider } from './context/AppContext.jsx'
+import { FeedbackProvider } from './context/FeedbackContext.jsx'
 createRoot(document.getElementById('root')).render(
-  <StrictMode><BrowserRouter><AuthProvider><AppProvider><App /></AppProvider></AuthProvider></BrowserRouter></StrictMode>)
+  <StrictMode>
+    <BrowserRouter>
+      <FeedbackProvider>
+        <AuthProvider>
+          <AppProvider>
+            <App />
+          </AppProvider>
+        </AuthProvider>
+      </FeedbackProvider>
+    </BrowserRouter>
+  </StrictMode>,
+)
