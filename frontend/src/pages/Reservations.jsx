@@ -4,6 +4,8 @@ import PageHeader from '../components/PageHeader'
 import TenantGate from '../components/TenantGate'
 import { Button, Notice, StatusBadge, Table } from '../components/ui'
 import { useApp } from '../context/AppContext'
+import { useFeedback } from '../context/FeedbackContext'
+import useBusy from '../hooks/useBusy'
 import { formatDate } from '../lib/format'
 import { HOLDING } from '../lib/tents'
 
@@ -14,15 +16,19 @@ export default function Reservations() {
 function ReservationList({ tenant }) {
   const { applications, events, updateApplication } = useApp()
   const [error, setError] = useState('')
+  const { toast } = useFeedback()
+  const [busy, run] = useBusy()
 
   const rows = applications
     .filter((a) => a.tenantId === tenant.id && HOLDING.includes(a.status))
     .map((a) => ({ ...a, event: events.find((e) => e.id === a.eventId) }))
 
-  const confirm = async (id) => {
-    const result = await updateApplication(id, 'Confirmed')
-    setError(result.ok ? '' : result.error)
-  }
+  const confirm = (id) =>
+    run(async () => {
+      const result = await updateApplication(id, 'Confirmed')
+      setError(result.ok ? '' : result.error)
+      if (result.ok) toast.success('Reservation confirmed. Your tent is secured.')
+    })
 
   const columns = [
     { key: 'event', label: 'Event', render: (r) => r.event?.name ?? 'Event removed' },
@@ -34,7 +40,9 @@ function ReservationList({ tenant }) {
       label: '',
       render: (r) =>
         r.status === 'Approved' ? (
-          <Button onClick={() => confirm(r.id)}>Confirm reservation</Button>
+          <Button disabled={busy} onClick={() => confirm(r.id)}>
+            Confirm reservation
+          </Button>
         ) : (
           <span className="text-xs text-cocoa/60">Your tent is secured</span>
         ),

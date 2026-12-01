@@ -48,6 +48,39 @@ export default function Event() {
         STATUS_ORDER.indexOf(a.application.status) - STATUS_ORDER.indexOf(b.application.status),
     )
 
+  // What the tent details dialog offers next to a tent, depending on who is looking.
+  const linkClass =
+    'inline-block rounded-md border border-rose bg-rose px-4 py-2 text-sm font-semibold text-white hover:bg-rose/90'
+  const tentAction = (tent) => {
+    if (role === 'Admin' && tent.application) {
+      return (
+        <Link
+          to={`/admin/applications?event=${event.id}&open=${tent.application.id}`}
+          className={linkClass}
+        >
+          View application
+        </Link>
+      )
+    }
+    if (tent.status !== 'Available' || event.status !== 'Published') return null
+    const target = `/apply?event=${event.id}&tent=${tent.id}`
+    if (role === 'Visitor') {
+      return (
+        <Link to="/login" state={{ from: target }} className={linkClass}>
+          Log in to apply for tent {tent.id}
+        </Link>
+      )
+    }
+    if (role !== 'Tenant') return null
+    const blocker = user.tenantId ? applicationBlocker(applications, event, user.tenantId) : null
+    if (blocker) return <p className="text-xs">{blocker}</p>
+    return (
+      <Link to={target} className={linkClass}>
+        Apply for tent {tent.id}
+      </Link>
+    )
+  }
+
   return (
     <div className="space-y-6">
       {visible.length > 1 && (
@@ -93,7 +126,7 @@ export default function Event() {
             </div>
           </div>
           <div className="mt-4">
-            <TentMap tents={tents} />
+            <TentMap tents={tents} action={tentAction} />
           </div>
         </Card>
 

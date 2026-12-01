@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import PageHeader from '../../components/PageHeader'
-import { Button, Modal, Stat, StatusBadge, Table } from '../../components/ui'
+import { Button, Input, Modal, Stat, StatusBadge, Table } from '../../components/ui'
 import { useApp } from '../../context/AppContext'
+import { useFeedback } from '../../context/FeedbackContext'
+import useBusy from '../../hooks/useBusy'
+import { matches } from '../../lib/search'
 import { formatDate, peso } from '../../lib/format'
 
 const isActive = (tenant) => tenant.active !== false
@@ -9,26 +12,42 @@ const isActive = (tenant) => tenant.active !== false
 export default function Tenants() {
   const { tenants, setTenantActive, applications } = useApp()
   const [openId, setOpenId] = useState(null)
+  const [query, setQuery] = useState('')
+  const { toast } = useFeedback()
+  const [busy, run] = useBusy()
   const selected = tenants.find((t) => t.id === openId)
 
-  const toggle = (tenant) => setTenantActive(tenant.id, !isActive(tenant))
+  const toggle = (tenant) =>
+    run(async () => {
+      const result = await setTenantActive(tenant.id, !isActive(tenant))
+      if (result.ok) {
+        toast.success(`${tenant.name} is now ${isActive(tenant) ? 'inactive' : 'active'}.`)
+      } else {
+        toast.error(result.error)
+      }
+    })
+
+  const rows = tenants.filter((t) => matches(query, t.name, t.category, t.contact))
 
   const columns = [
     {
       key: 'name',
       label: 'Business',
+      sortValue: (t) => t.name,
       render: (t) => <span className="font-semibold">{t.name}</span>,
     },
-    { key: 'category', label: 'Category' },
+    { key: 'category', label: 'Category', sortValue: (t) => t.category },
     { key: 'contact', label: 'Contact', render: (t) => t.contact || 'Not provided' },
     {
       key: 'applications',
       label: 'Applications',
+      sortValue: (t) => applications.filter((a) => a.tenantId === t.id).length,
       render: (t) => applications.filter((a) => a.tenantId === t.id).length,
     },
     {
       key: 'status',
       label: 'Status',
+      sortValue: (t) => (isActive(t) ? 'Active' : 'Inactive'),
       render: (t) => <StatusBadge status={isActive(t) ? 'Active' : 'Inactive'} />,
     },
     {
@@ -39,7 +58,7 @@ export default function Tenants() {
           <Button variant="ghost" onClick={() => setOpenId(t.id)}>
             View
           </Button>
-          <Button variant="ghost" onClick={() => toggle(t)}>
+          <Button variant="ghost" disabled={busy} onClick={() => toggle(t)}>
             {isActive(t) ? 'Deactivate' : 'Activate'}
           </Button>
         </div>
@@ -53,7 +72,17 @@ export default function Tenants() {
         title="Tenants"
         subtitle="Deactivated tenants are hidden from the public pages but keep their history."
       />
-      <Table columns={columns} rows={tenants} empty="No tenants have joined yet." />
+      <Input
+        label="Search tenants"
+        placeholder="Business, category or contact"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <Table
+        columns={columns}
+        rows={rows}
+        empty={query ? 'No tenants match your search.' : 'No tenants have joined yet.'}
+      />
       <Modal
         wide
         open={Boolean(selected)}

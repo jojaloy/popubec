@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
+import { useFeedback } from '../context/FeedbackContext'
+import useBusy from '../hooks/useBusy'
 import { Button, Card, Input, Modal, Table, Textarea } from '../components/ui'
 import { peso } from '../lib/format'
 const blank = { name: '', price: '', description: '' }
@@ -11,6 +13,8 @@ export default function MyProducts() {
   const [editing, setEditing] = useState(null),
     [f, setF] = useState(blank),
     [errs, setErrs] = useState({})
+  const { toast, confirm } = useFeedback()
+  const [busy, run] = useBusy()
   const tenant = tenants.find((t) => t.id === user.tenantId)
   if (!tenant)
     return (
@@ -44,16 +48,30 @@ export default function MyProducts() {
     if (f.description.length > 150) v.description = 'Keep it under 150 characters.'
     setErrs(v)
     if (Object.keys(v).length) return
-    const result = await saveProduct(
-      { name: f.name.trim(), price, description: f.description.trim() },
-      editing === 'new' ? null : editing,
+    const result = await run(() =>
+      saveProduct(
+        { name: f.name.trim(), price, description: f.description.trim() },
+        editing === 'new' ? null : editing,
+      ),
     )
+    if (!result) return
     if (!result.ok)
       return setErrs(Object.keys(result.errors).length ? result.errors : { name: result.error })
+    toast.success('Product saved.')
     close()
   }
-  const remove = (p) => {
-    if (window.confirm(`Delete "${p.name}"?`)) removeProduct(p.id)
+  const remove = async (p) => {
+    const sure = await confirm({
+      title: 'Delete product',
+      message: `Delete "${p.name}"?`,
+      confirmLabel: 'Delete',
+    })
+    if (!sure) return
+    run(async () => {
+      const result = await removeProduct(p.id)
+      if (result.ok) toast.success('Product deleted.')
+      else toast.error(result.error)
+    })
   }
   const columns = [
     { key: 'name', label: 'Product' },
@@ -67,7 +85,7 @@ export default function MyProducts() {
           <Button variant="ghost" onClick={() => open(p)}>
             Edit
           </Button>
-          <Button variant="ghost" onClick={() => remove(p)}>
+          <Button variant="ghost" disabled={busy} onClick={() => remove(p)}>
             Delete
           </Button>
         </div>
@@ -106,7 +124,7 @@ export default function MyProducts() {
             onChange={set('description')}
             error={errs.description}
           />
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" loading={busy}>
             Save product
           </Button>
         </form>

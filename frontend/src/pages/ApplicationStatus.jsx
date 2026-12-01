@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import StatusTimeline from '../components/StatusTimeline'
 import TenantGate from '../components/TenantGate'
 import { Button, Card, Notice, Stat, StatusBadge } from '../components/ui'
 import { useApp } from '../context/AppContext'
+import { useFeedback } from '../context/FeedbackContext'
+import useBusy from '../hooks/useBusy'
 import { formatDate, formatDateTime } from '../lib/format'
 
 export default function ApplicationStatus() {
@@ -14,15 +17,25 @@ function StatusList({ tenant }) {
   const { applications, events, updateApplication } = useApp()
   const { state } = useLocation()
   const [error, setError] = useState('')
+  const { toast, confirm } = useFeedback()
+  const [busy, run] = useBusy()
 
   const mine = applications
     .filter((a) => a.tenantId === tenant.id)
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
 
   const cancel = async (application) => {
-    if (!window.confirm('Cancel this application?')) return
-    const result = await updateApplication(application.id, 'Cancelled')
-    setError(result.ok ? '' : result.error)
+    const sure = await confirm({
+      title: 'Cancel application',
+      message: 'Cancel this application? You can apply again later.',
+      confirmLabel: 'Cancel application',
+    })
+    if (!sure) return
+    run(async () => {
+      const result = await updateApplication(application.id, 'Cancelled')
+      setError(result.ok ? '' : result.error)
+      if (result.ok) toast.success('Application cancelled.')
+    })
   }
 
   return (
@@ -59,6 +72,8 @@ function StatusList({ tenant }) {
                   <StatusBadge status={application.status} />
                 </div>
 
+                <StatusTimeline application={application} />
+
                 <div className="mt-4 grid gap-4 sm:grid-cols-3">
                   <Stat label="Submitted" value={formatDateTime(application.submittedAt)} />
                   <Stat label="Tent preference" value={application.preferredTentId ?? 'None'} />
@@ -77,7 +92,12 @@ function StatusList({ tenant }) {
                 )}
 
                 {application.status === 'Pending' && (
-                  <Button variant="ghost" className="mt-4" onClick={() => cancel(application)}>
+                  <Button
+                    variant="ghost"
+                    className="mt-4"
+                    disabled={busy}
+                    onClick={() => cancel(application)}
+                  >
                     Cancel application
                   </Button>
                 )}

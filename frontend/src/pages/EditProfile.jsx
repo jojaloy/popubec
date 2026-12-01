@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
+import useBusy from '../hooks/useBusy'
 import { Button, Card, Input, Select, Textarea } from '../components/ui'
 const CATEGORIES = ['Thrift clothing', 'Food', 'Crafts', 'Accessories', 'Home & decor', 'Other']
 const MAX_DESC = 200
@@ -15,6 +16,7 @@ export default function EditProfile() {
     description: tenant?.description ?? '',
     contact: tenant?.contact ?? '',
   })
+  const [busy, run] = useBusy()
   const [errs, setErrs] = useState({}),
     [saved, setSaved] = useState(false)
   const set = (k) => (e) => {
@@ -29,12 +31,15 @@ export default function EditProfile() {
     if (f.description.length > MAX_DESC) v.description = `Keep it under ${MAX_DESC} characters.`
     setErrs(v)
     if (Object.keys(v).length) return
-    const result = await saveProfile({
-      name: f.name.trim(),
-      category: f.category,
-      description: f.description.trim(),
-      contact: f.contact.trim(),
-    })
+    const result = await run(() =>
+      saveProfile({
+        name: f.name.trim(),
+        category: f.category,
+        description: f.description.trim(),
+        contact: f.contact.trim(),
+      }),
+    )
+    if (!result) return
     if (!result.ok)
       return setErrs(Object.keys(result.errors).length ? result.errors : { name: result.error })
     setSaved(true)
@@ -74,7 +79,7 @@ export default function EditProfile() {
             value={f.contact}
             onChange={set('contact')}
           />
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" loading={busy}>
             Save profile
           </Button>
           {saved && (

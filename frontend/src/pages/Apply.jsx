@@ -6,6 +6,7 @@ import TenantGate from '../components/TenantGate'
 import { Button, Card, Input, Notice, Select, Textarea } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
+import useBusy from '../hooks/useBusy'
 import { applicationBlocker } from '../lib/applications'
 import { formatDate } from '../lib/format'
 
@@ -39,13 +40,21 @@ function ApplicationForm({ tenant }) {
   const { publishedEvents, applications, products, tentsOf, applyForEvent } = useApp()
   const [params] = useSearchParams()
   const go = useNavigate()
+  const [busy, run] = useBusy()
 
   const [eventId, setEventId] = useState(() => {
     const requested = Number(params.get('event'))
     const open = publishedEvents.find((e) => !applicationBlocker(applications, e, tenant.id))
     return (publishedEvents.find((e) => e.id === requested) ?? open ?? publishedEvents[0])?.id ?? ''
   })
-  const [preferredTentId, setPreferredTentId] = useState(null)
+  // ?tent=T5 comes from a free tent on the event page; ignore it unless it is really free.
+  const [preferredTentId, setPreferredTentId] = useState(() => {
+    const wanted = params.get('tent')
+    const requested = Number(params.get('event'))
+    const isOpen = publishedEvents.some((e) => e.id === requested)
+    const isFree = tentsOf(requested).some((t) => t.id === wanted && t.status === 'Available')
+    return isOpen && isFree ? wanted : null
+  })
   const [f, setF] = useState({
     contactPerson: user.name,
     contactNumber: '',
@@ -75,15 +84,18 @@ function ApplicationForm({ tenant }) {
     setErrors(found)
     if (Object.keys(found).length) return
 
-    const result = await applyForEvent(event.id, {
-      tenantId: tenant.id,
-      preferredTentId,
-      contactPerson: f.contactPerson.trim(),
-      contactNumber: f.contactNumber.trim(),
-      email: f.email.trim(),
-      businessSummary: f.businessSummary.trim(),
-      productsOffered: f.productsOffered.trim(),
-    })
+    const result = await run(() =>
+      applyForEvent(event.id, {
+        tenantId: tenant.id,
+        preferredTentId,
+        contactPerson: f.contactPerson.trim(),
+        contactNumber: f.contactNumber.trim(),
+        email: f.email.trim(),
+        businessSummary: f.businessSummary.trim(),
+        productsOffered: f.productsOffered.trim(),
+      }),
+    )
+    if (!result) return
     if (!result.ok) return setSubmitError(result.error)
     go('/status', { state: { submittedId: result.application.id } })
   }
@@ -164,7 +176,7 @@ function ApplicationForm({ tenant }) {
             />
 
             {submitError && <Notice tone="error">{submitError}</Notice>}
-            <Button type="submit" className="w-full" disabled={Boolean(blocker)}>
+            <Button type="submit" className="w-full" loading={busy} disabled={Boolean(blocker)}>
               Submit application
             </Button>
           </form>

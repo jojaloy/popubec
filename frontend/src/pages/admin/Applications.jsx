@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/PageHeader'
 import {
   Button,
+  Input,
   Modal,
   Notice,
   Select,
@@ -12,6 +13,10 @@ import {
   Textarea,
 } from '../../components/ui'
 import { useApp } from '../../context/AppContext'
+import { useFeedback } from '../../context/FeedbackContext'
+import useBusy from '../../hooks/useBusy'
+import { downloadCsv, toCsv } from '../../lib/csv'
+import { matches } from '../../lib/search'
 import { APPLICATION_STATUSES } from '../../lib/applications'
 import { formatDateTime } from '../../lib/format'
 
@@ -23,30 +28,93 @@ export default function Applications() {
     const requested = params.get('event')
     return events.some((e) => String(e.id) === requested) ? requested : 'all'
   })
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [openId, setOpenId] = useState(null)
-  const [notice, setNotice] = useState('')
+  const [statusFilter, setStatusFilter] = useState(() => {
+    const requested = params.get('status')
+    return APPLICATION_STATUSES.includes(requested) ? requested : 'all'
+  })
+  // ?open=7 (from a tent on the event page) opens that application straight away.
+  const [openId, setOpenId] = useState(() => {
+    const requested = Number(params.get('open'))
+    return applications.some((a) => a.id === requested) ? requested : null
+  })
+  const [query, setQuery] = useState('')
+  const { toast } = useFeedback()
+
+  const tenantName = (a) => tenants.find((t) => t.id === a.tenantId)?.name ?? 'Unknown tenant'
+  const eventName = (a) => events.find((e) => e.id === a.eventId)?.name ?? ''
 
   const rows = applications
     .filter((a) => eventFilter === 'all' || a.eventId === Number(eventFilter))
     .filter((a) => statusFilter === 'all' || a.status === statusFilter)
+    .filter((a) => matches(query, tenantName(a), eventName(a), a.tentId, a.contactPerson))
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
   const selected = applications.find((a) => a.id === openId)
+
+  const exportCsv = () => {
+    const csv = toCsv(
+      [
+        'ID',
+        'Tenant',
+        'Event',
+        'Status',
+        'Assigned tent',
+        'Preferred tent',
+        'Contact person',
+        'Phone',
+        'Email',
+        'Business summary',
+        'Products offered',
+        'Remarks',
+        'Submitted',
+        'Reviewed',
+      ],
+      rows.map((a) => [
+        a.id,
+        tenantName(a),
+        eventName(a),
+        a.status,
+        a.tentId,
+        a.preferredTentId,
+        a.contactPerson,
+        a.contactNumber,
+        a.email,
+        a.businessSummary,
+        a.productsOffered,
+        a.remarks,
+        a.submittedAt,
+        a.reviewedAt,
+      ]),
+    )
+    downloadCsv(`popubec-applications-${new Date().toISOString().slice(0, 10)}.csv`, csv)
+    toast.success(`Exported ${rows.length} application${rows.length === 1 ? '' : 's'}.`)
+  }
 
   const columns = [
     {
       key: 'tenant',
       label: 'Tenant',
-      render: (a) => (
-        <span className="font-semibold">
-          {tenants.find((t) => t.id === a.tenantId)?.name ?? 'Unknown tenant'}
-        </span>
-      ),
+      sortValue: tenantName,
+      render: (a) => <span className="font-semibold">{tenantName(a)}</span>,
     },
-    { key: 'event', label: 'Event', render: (a) => events.find((e) => e.id === a.eventId)?.name },
-    { key: 'submittedAt', label: 'Submitted', render: (a) => formatDateTime(a.submittedAt) },
-    { key: 'tent', label: 'Tent', render: (a) => a.tentId ?? '—' },
-    { key: 'status', label: 'Status', render: (a) => <StatusBadge status={a.status} /> },
+    { key: 'event', label: 'Event', sortValue: eventName, render: eventName },
+    {
+      key: 'submittedAt',
+      label: 'Submitted',
+      sortValue: (a) => a.submittedAt,
+      render: (a) => formatDateTime(a.submittedAt),
+    },
+    {
+      key: 'tent',
+      label: 'Tent',
+      sortValue: (a) => a.tentId ?? '',
+      render: (a) => a.tentId ?? '—',
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      sortValue: (a) => a.status,
+      render: (a) => <StatusBadge status={a.status} />,
+    },
     {
       key: 'actions',
       label: '',
@@ -63,8 +131,19 @@ export default function Applications() {
       <PageHeader
         title="Applications"
         subtitle="Review tenant applications and keep tent allocation accurate."
+        action={
+          <Button variant="ghost" disabled={!rows.length} onClick={exportCsv}>
+            Export CSV ({rows.length})
+          </Button>
+        }
       />
-      {notice && <Notice tone="success">{notice}</Notice>}
+
+      <Input
+        label="Search applications"
+        placeholder="Tenant, event, tent or contact person"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Event" value={eventFilter} onChange={(e) => setEventFilter(e.target.value)}>
@@ -102,7 +181,7 @@ export default function Applications() {
             key={selected.id}
             application={selected}
             onClose={() => setOpenId(null)}
-            onDone={setNotice}
+            onDone={toast.success}
           />
         )}
       </Modal>
@@ -112,6 +191,8 @@ export default function Applications() {
 
 function ReviewPanel({ application, onClose, onDone }) {
   const { events, tenants, tentsOf, updateApplication } = useApp()
+  const { confirm } = useFeedback()
+  const [busy, run] = useBusy()
   const tenant = tenants.find((t) => t.id === application.tenantId)
   const event = events.find((e) => e.id === application.eventId)
 
@@ -123,17 +204,21 @@ function ReviewPanel({ application, onClose, onDone }) {
   const [remarks, setRemarks] = useState(application.remarks)
   const [error, setError] = useState('')
 
-  const decide = async (status, message) => {
-    const result = await updateApplication(application.id, status, { tentId, remarks })
-    if (!result.ok) return setError(result.error)
-    onDone(message(result.application))
-    onClose()
-  }
+  const decide = (status, message) =>
+    run(async () => {
+      const result = await updateApplication(application.id, status, { tentId, remarks })
+      if (!result.ok) return setError(result.error)
+      onDone(message(result.application))
+      onClose()
+    })
 
-  const cancel = () => {
-    if (window.confirm('Cancel this application? Its tent will become available again.')) {
-      decide('Cancelled', () => `Cancelled the application of ${tenant?.name}.`)
-    }
+  const cancel = async () => {
+    const sure = await confirm({
+      title: 'Cancel application',
+      message: 'Cancel this application? Its tent will become available again.',
+      confirmLabel: 'Cancel application',
+    })
+    if (sure) decide('Cancelled', () => `Cancelled the application of ${tenant?.name}.`)
   }
 
   return (
@@ -177,7 +262,9 @@ function ReviewPanel({ application, onClose, onDone }) {
           {error && <Notice tone="error">{error}</Notice>}
           <div className="flex gap-2">
             <Button
-              disabled={!free.length}
+              disabled={!free.length || busy}
+              loadingText="Saving…"
+              loading={busy}
               onClick={() =>
                 decide('Approved', (a) => `Approved ${tenant?.name} and reserved tent ${a.tentId}.`)
               }
@@ -186,6 +273,7 @@ function ReviewPanel({ application, onClose, onDone }) {
             </Button>
             <Button
               variant="ghost"
+              disabled={busy}
               onClick={() =>
                 decide('Rejected', () => `Rejected the application of ${tenant?.name}.`)
               }
@@ -201,13 +289,14 @@ function ReviewPanel({ application, onClose, onDone }) {
           <div className="flex gap-2">
             {application.status === 'Approved' && (
               <Button
+                loading={busy}
                 onClick={() => decide('Confirmed', () => `Marked ${tenant?.name} as confirmed.`)}
               >
                 Mark as confirmed
               </Button>
             )}
             {(application.status === 'Approved' || application.status === 'Confirmed') && (
-              <Button variant="ghost" onClick={cancel}>
+              <Button variant="ghost" disabled={busy} onClick={cancel}>
                 Cancel application
               </Button>
             )}

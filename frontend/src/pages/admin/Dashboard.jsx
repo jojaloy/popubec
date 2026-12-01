@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import PageHeader from '../../components/PageHeader'
 import { Button, Card, StatusBadge, Table } from '../../components/ui'
 import { useApp } from '../../context/AppContext'
+import { useFeedback } from '../../context/FeedbackContext'
+import useBusy from '../../hooks/useBusy'
 import { formatDate } from '../../lib/format'
 import { summarizeTents } from '../../lib/tents'
 
@@ -20,6 +22,8 @@ function SummaryCard({ label, value, hint, to }) {
 
 export default function Dashboard() {
   const { events, tenants, applications, tentsOf, resetDemoData } = useApp()
+  const { toast, confirm } = useFeedback()
+  const [busy, run] = useBusy()
 
   const published = events.filter((e) => e.status === 'Published')
   const pending = applications.filter((a) => a.status === 'Pending')
@@ -40,17 +44,36 @@ export default function Dashboard() {
     { key: 'available', label: 'Available' },
   ]
 
-  const resetDemo = () => {
-    if (
-      window.confirm('Reset events, applications, tenants, products and ratings to the demo data?')
-    ) {
-      resetDemoData()
-    }
+  const resetDemo = async () => {
+    const sure = await confirm({
+      title: 'Reset demo data',
+      message:
+        'Reset events, applications, tenants, products and ratings to the demo data? Your admin account stays.',
+      confirmLabel: 'Reset',
+    })
+    if (!sure) return
+    run(async () => {
+      const result = await resetDemoData()
+      if (result.ok) toast.success('Demo data restored.')
+      else toast.error(result.error)
+    })
   }
 
   return (
     <div className="space-y-6">
       <PageHeader title="Dashboard" subtitle="A quick look at events, applications and tents." />
+
+      {pending.length > 0 && (
+        <Link
+          to="/admin/applications?status=Pending"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 hover:bg-amber-100"
+        >
+          <span>
+            {pending.length} application{pending.length === 1 ? ' needs' : 's need'} your review
+          </span>
+          <span className="font-semibold underline">Review now</span>
+        </Link>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <SummaryCard
@@ -106,10 +129,10 @@ export default function Dashboard() {
       </section>
 
       <div className="border-t border-cocoa/15 pt-4">
-        <Button variant="ghost" onClick={resetDemo}>
+        <Button variant="ghost" loading={busy} loadingText="Resetting…" onClick={resetDemo}>
           Reset demo data
         </Button>
-        <p className="mt-1 text-xs">Demo only: data lives in this browser.</p>
+        <p className="mt-1 text-xs">Demo only: this restores the sample data in the database.</p>
       </div>
     </div>
   )

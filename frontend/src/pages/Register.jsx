@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import useBusy from '../hooks/useBusy'
 import { Button, Card, Input, Select } from '../components/ui'
 export default function Register() {
   const { user, register } = useAuth(),
     go = useNavigate()
   const [f, setF] = useState({ role: 'User', name: '', email: '', password: '', confirm: '' }),
     [errs, setErrs] = useState({})
+  const [busy, run] = useBusy()
   if (user) return <Navigate to="/" replace />
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const isTenant = f.role === 'Tenant'
@@ -19,7 +21,8 @@ export default function Register() {
     if (f.password.length < 6) v.password = 'Use at least 6 characters.'
     if (f.confirm !== f.password) v.confirm = 'Passwords do not match.'
     if (!Object.keys(v).length) {
-      const r = await register(f)
+      const r = await run(() => register(f))
+      if (!r) return
       if (r.ok) return go('/')
       v.email = r.error
     }
@@ -63,7 +66,7 @@ export default function Register() {
           onChange={set('confirm')}
           error={errs.confirm}
         />
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" loading={busy} loadingText="Creating account…">
           Sign up
         </Button>
       </form>
