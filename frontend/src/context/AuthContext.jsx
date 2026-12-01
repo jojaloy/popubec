@@ -1,30 +1,55 @@
-import { createContext, useContext, useState } from 'react'
-import { seedUsers } from '../data/users'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { ApiError, api, attempt, getToken, setSessionExpiredHandler, setToken } from '../lib/api'
+
 const Ctx = createContext()
-const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
-const strip = ({ password, ...safe }) => safe
+
 export function AuthProvider({ children }) {
-  const [registered, setRegistered] = useState(() => read('popubec-users', []))
-  const [user, setUser] = useState(() => read('popubec-session', null))
+  const [user, setUser] = useState(null)
+  // With a saved token we must ask the server who it belongs to before rendering anything.
+  const [ready, setReady] = useState(() => !getToken())
   const role = user?.role ?? 'Visitor'
-  const save = (u) => { setUser(u); u ? localStorage.setItem('popubec-session', JSON.stringify(u)) : localStorage.removeItem('popubec-session') }
-  const login = (email, password) => {
-    const u = [...seedUsers, ...registered].find((x) => x.email === email.trim().toLowerCase() && x.password === password)
-    if (!u) return { ok: false, error: 'Incorrect email or password.' }
-    save(strip(u)); return { ok: true, user: strip(u) }
+
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setToken(null)
+      setUser(null)
+    })
+    if (!getToken()) return
+    api
+      .get('/auth/me')
+      .then(setUser)
+      .catch((error) => {
+        // Only a rejected token ends the session. If the server is down, keep it for later.
+        if (error instanceof ApiError && error.status === 401) setToken(null)
+      })
+      .finally(() => setReady(true))
+  }, [])
+
+  const open = (result) => {
+    if (!result.ok) return result
+    setToken(result.data.token)
+    setUser(result.data.user)
+    return { ok: true, user: result.data.user }
   }
-  const register = ({ name, email, password, role: wanted }) => {
-    const mail = email.trim().toLowerCase()
-    if ([...seedUsers, ...registered].some((x) => x.email === mail)) return { ok: false, error: 'That email is already registered.' }
-    const u = { id: `u${Date.now()}`, name: name.trim(), email: mail, password, role: wanted === 'Tenant' ? 'Tenant' : 'User' }
-    const next = [...registered, u]; setRegistered(next); localStorage.setItem('popubec-users', JSON.stringify(next))
-    save(strip(u)); return { ok: true, user: strip(u) }
+
+  const login = async (email, password) =>
+    open(await attempt(() => api.post('/auth/login', { email, password })))
+
+  const register = async ({ name, email, password, role: wanted }) =>
+    open(await attempt(() => api.post('/auth/register', { name, email, password, role: wanted })))
+
+  const logout = () => {
+    api.post('/auth/logout').catch(() => {})
+    setToken(null)
+    setUser(null)
   }
-  const updateUser = (patch) => {
-    save({ ...user, ...patch })
-    const next = registered.map((x) => (x.id === user.id ? { ...x, ...patch } : x))
-    setRegistered(next); localStorage.setItem('popubec-users', JSON.stringify(next))
-  }
-  return <Ctx.Provider value={{ user, role, login, register, updateUser, logout: () => save(null) }}>{children}</Ctx.Provider>
+
+  if (!ready) return null
+  return (
+    <Ctx.Provider value={{ user, role, login, register, logout, setCurrentUser: setUser }}>
+      {children}
+    </Ctx.Provider>
+  )
 }
+
 export const useAuth = () => useContext(Ctx)
