@@ -144,7 +144,14 @@ function EventCard({ event, tents }) {
   const percentFree = total ? Math.round((available / total) * 100) : 0
 
   return (
-    <Card className="flex w-full flex-col">
+    <Card className="flex w-full flex-col overflow-hidden">
+      {event.image && (
+        <img
+          src={event.image}
+          alt=""
+          className="-mx-5 -mt-5 mb-4 h-36 w-[calc(100%+2.5rem)] max-w-none object-cover"
+        />
+      )}
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-lg leading-snug">
           <Link to={`/event/${event.id}`} className="hover:underline">

@@ -1,7 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/PageHeader'
-import { Button, Input, Modal, Select, StatusBadge, Table, Textarea } from '../../components/ui'
+import {
+  Avatar,
+  Button,
+  ImageField,
+  Input,
+  Modal,
+  Select,
+  StatusBadge,
+  Table,
+  Textarea,
+} from '../../components/ui'
 import { useApp } from '../../context/AppContext'
 import { useFeedback } from '../../context/FeedbackContext'
 import useBusy from '../../hooks/useBusy'
@@ -20,6 +30,7 @@ const BLANK = {
   description: '',
   totalTents: '20',
   status: 'Draft',
+  image: '',
 }
 
 // The form edits plain strings; "To Be Confirmed" placeholders show up as empty fields.
@@ -32,6 +43,7 @@ const toDraft = (e) => ({
   description: e.description ?? '',
   totalTents: String(e.totalTents),
   status: e.status,
+  image: e.image ?? '',
 })
 
 export default function Events() {
@@ -96,9 +108,12 @@ export default function Events() {
       label: 'Event',
       sortValue: (e) => e.name,
       render: (e) => (
-        <Link to={`/event/${e.id}`} className="font-semibold hover:underline">
-          {e.name}
-        </Link>
+        <div className="flex items-center gap-3">
+          <Avatar src={e.image} name={e.name} square className="h-10 w-14" />
+          <Link to={`/event/${e.id}`} className="font-semibold hover:underline">
+            {e.name}
+          </Link>
+        </div>
       ),
     },
     { key: 'date', label: 'Date', sortValue: (e) => e.date, render: (e) => formatDate(e.date) },
@@ -189,6 +204,15 @@ export default function Events() {
         onClose={close}
       >
         <form onSubmit={save} className="space-y-4" noValidate>
+          <ImageField
+            label="Event picture (optional)"
+            shape="wide"
+            max={1200}
+            value={f.image}
+            onChange={(image) => setF({ ...f, image })}
+            hint="Shown on the home page and the event page. A wide photo works best."
+            error={errors.image}
+          />
           <Input label="Event name" value={f.name} onChange={set('name')} error={errors.name} />
           <div className="grid gap-4 sm:grid-cols-3">
             <Input label="Date" type="date" value={f.date} onChange={set('date')} />

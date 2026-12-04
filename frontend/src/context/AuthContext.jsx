@@ -38,6 +38,14 @@ export function AuthProvider({ children }) {
   const register = async ({ name, email, password, role: wanted }) =>
     open(await attempt(() => api.post('/auth/register', { name, email, password, role: wanted })))
 
+  /** Change the signed-in user's own name and profile picture. */
+  const updateAccount = async (draft) => {
+    const result = await attempt(() => api.put('/auth/me', draft))
+    if (!result.ok) return result
+    setUser(result.data)
+    return { ok: true, user: result.data }
+  }
+
   const logout = () => {
     api.post('/auth/logout').catch(() => {})
     setToken(null)
@@ -46,7 +54,9 @@ export function AuthProvider({ children }) {
 
   if (!ready) return null
   return (
-    <Ctx.Provider value={{ user, role, login, register, logout, setCurrentUser: setUser }}>
+    <Ctx.Provider
+      value={{ user, role, login, register, logout, updateAccount, setCurrentUser: setUser }}
+    >
       {children}
     </Ctx.Provider>
   )

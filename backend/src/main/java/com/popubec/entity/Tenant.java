@@ -33,6 +33,11 @@ public class Tenant {
     @Column(nullable = false)
     private boolean active = true;
 
+    /** A picture as a small data URL. Empty when none was added. */
+    @Column(columnDefinition = "LONGTEXT")
+    private String image;
+
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -50,4 +55,7 @@ public class Tenant {
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public String getImage() { return image; }
+    public void setImage(String image) { this.image = image; }
 }

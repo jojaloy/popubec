@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import useBusy from '../hooks/useBusy'
-import { Button, Card, Input, Select, Textarea } from '../components/ui'
+import { Avatar, Button, Card, ImageField, Input, Select, Textarea } from '../components/ui'
 const CATEGORIES = ['Thrift clothing', 'Food', 'Crafts', 'Accessories', 'Home & decor', 'Other']
 const MAX_DESC = 200
 export default function EditProfile() {
@@ -15,12 +15,17 @@ export default function EditProfile() {
     category: tenant?.category ?? '',
     description: tenant?.description ?? '',
     contact: tenant?.contact ?? '',
+    image: tenant?.image ?? user.avatar ?? '',
   })
   const [busy, run] = useBusy()
   const [errs, setErrs] = useState({}),
     [saved, setSaved] = useState(false)
   const set = (k) => (e) => {
     setF({ ...f, [k]: e.target.value })
+    setSaved(false)
+  }
+  const setImage = (image) => {
+    setF({ ...f, image })
     setSaved(false)
   }
   const submit = async (e) => {
@@ -37,6 +42,7 @@ export default function EditProfile() {
         category: f.category,
         description: f.description.trim(),
         contact: f.contact.trim(),
+        image: f.image,
       }),
     )
     if (!result) return
@@ -50,6 +56,15 @@ export default function EditProfile() {
         <h1 className="text-3xl">My profile</h1>
         <p className="mt-1 text-sm">This is what visitors see about your business.</p>
         <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
+          <ImageField
+            label="Profile picture"
+            shape="square"
+            max={400}
+            value={f.image}
+            onChange={setImage}
+            hint="Your logo or a photo of your tent."
+            error={errs.image}
+          />
           <Input label="Business name" value={f.name} onChange={set('name')} error={errs.name} />
           <Select
             label="Category"
@@ -88,13 +103,22 @@ export default function EditProfile() {
             </p>
           )}
         </form>
-        <p className="mt-3 text-xs">Demo only: profiles are stored in this browser.</p>
       </Card>
       <Card className="self-start">
         <h2 className="text-xl">Preview</h2>
         <div className="mt-3 rounded-xl border-2 border-cocoa/30 p-4">
-          <h3 className="text-xl">{f.name.trim() || 'Your business name'}</h3>
-          <p className="text-sm font-medium">{f.category || 'Category'}</p>
+          <div className="flex items-center gap-3">
+            <Avatar
+              src={f.image}
+              name={f.name || 'Business'}
+              square
+              className="h-14 w-14 text-xl"
+            />
+            <div className="min-w-0">
+              <h3 className="text-xl">{f.name.trim() || 'Your business name'}</h3>
+              <p className="text-sm font-medium">{f.category || 'Category'}</p>
+            </div>
+          </div>
           <p className="mt-2">{f.description.trim() || 'Your description will show here.'}</p>
           {f.contact.trim() && <p className="mt-2 text-sm">Contact: {f.contact.trim()}</p>}
         </div>

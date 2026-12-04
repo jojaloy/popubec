@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { TENT_LEGEND, tentTone } from '../components/tentStyles'
-import { Button, Card, Stat } from '../components/ui'
+import { Avatar, Button, Card, Stat } from '../components/ui'
 import { formatDate } from '../lib/format'
 export default function Home() {
   const { featuredEvent: ev, tents, activeTenants: tenants, availableTents } = useApp(),
@@ -37,7 +37,16 @@ export default function Home() {
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-6">
         <Card className="overflow-hidden p-0">
-          <div className="relative bg-cocoa px-6 pb-20 pt-10 text-center text-white">
+          <div
+            className="relative bg-cocoa bg-cover bg-center px-6 pb-20 pt-10 text-center text-white"
+            style={
+              ev.image
+                ? {
+                    backgroundImage: `linear-gradient(rgba(74,50,40,0.6), rgba(74,50,40,0.6)), url("${ev.image}")`,
+                  }
+                : undefined
+            }
+          >
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-xl border border-white/25 bg-white/10">
               <img
                 src="/logo.png"
@@ -109,9 +118,7 @@ export default function Home() {
           <div className="space-y-3">
             {shown.map((t) => (
               <Card key={t.id} className="flex items-start gap-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-blush/40 font-display text-lg font-semibold">
-                  {t.name[0]}
-                </span>
+                <Avatar src={t.image} name={t.name} square className="h-12 w-12 text-lg" />
                 <div className="min-w-0 flex-1">
                   <h3 className="text-base">{t.name}</h3>
                   <p className="text-xs font-semibold uppercase tracking-wide text-rose">

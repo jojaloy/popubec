@@ -94,6 +94,14 @@ export default function Event() {
         action={<ApplyAction event={event} user={user} role={role} applications={applications} />}
       />
 
+      {event.image && (
+        <img
+          src={event.image}
+          alt={`${event.name} banner`}
+          className="h-48 w-full rounded-lg border border-cocoa/15 object-cover sm:h-64"
+        />
+      )}
+
       <Card className="grid gap-4 sm:grid-cols-4">
         <Stat label="Date" value={formatDate(event.date)} />
         <Stat label="Time" value={formatTimeRange(event.startTime, event.endTime)} />
