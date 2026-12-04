@@ -81,6 +81,7 @@ export default function Tenants() {
       <Table
         columns={columns}
         rows={rows}
+        pageSize={10}
         empty={query ? 'No tenants match your search.' : 'No tenants have joined yet.'}
       />
       <Modal

@@ -1,11 +1,21 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../../components/PageHeader'
-import { Button, Input, Modal, Select, StatusBadge, Table, Textarea } from '../../components/ui'
+import {
+  Avatar,
+  Button,
+  ImageField,
+  Input,
+  Modal,
+  Select,
+  StatusBadge,
+  Table,
+  Textarea,
+} from '../../components/ui'
 import { useApp } from '../../context/AppContext'
 import { useFeedback } from '../../context/FeedbackContext'
 import useBusy from '../../hooks/useBusy'
-import { matches } from '../../lib/search'
+import { filterEvents } from '../../lib/eventList'
 import { EVENT_STATUSES, MAX_TENTS } from '../../lib/events'
 import { formatDate } from '../../lib/format'
 import { summarizeTents } from '../../lib/tents'
@@ -20,6 +30,7 @@ const BLANK = {
   description: '',
   totalTents: '20',
   status: 'Draft',
+  image: '',
 }
 
 // The form edits plain strings; "To Be Confirmed" placeholders show up as empty fields.
@@ -32,6 +43,7 @@ const toDraft = (e) => ({
   description: e.description ?? '',
   totalTents: String(e.totalTents),
   status: e.status,
+  image: e.image ?? '',
 })
 
 export default function Events() {
@@ -40,6 +52,7 @@ export default function Events() {
   const [f, setF] = useState(BLANK)
   const [errors, setErrors] = useState({})
   const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
   const { toast, confirm } = useFeedback()
   const [busy, run] = useBusy()
 
@@ -87,7 +100,7 @@ export default function Events() {
     })
   }
 
-  const rows = events.filter((e) => matches(query, e.name, e.venue, e.status))
+  const rows = filterEvents(events, { query, status: statusFilter })
 
   const columns = [
     {
@@ -95,9 +108,12 @@ export default function Events() {
       label: 'Event',
       sortValue: (e) => e.name,
       render: (e) => (
-        <Link to={`/event/${e.id}`} className="font-semibold hover:underline">
-          {e.name}
-        </Link>
+        <div className="flex items-center gap-3">
+          <Avatar src={e.image} name={e.name} square className="h-10 w-14" />
+          <Link to={`/event/${e.id}`} className="font-semibold hover:underline">
+            {e.name}
+          </Link>
+        </div>
       ),
     },
     { key: 'date', label: 'Date', sortValue: (e) => e.date, render: (e) => formatDate(e.date) },
@@ -150,16 +166,35 @@ export default function Events() {
         subtitle="Create pop-up events, set how many tents they have, and publish them."
         action={<Button onClick={() => open(null)}>New event</Button>}
       />
-      <Input
-        label="Search events"
-        placeholder="Name, location or status"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+        <Input
+          label="Search events"
+          placeholder="Name, location or description"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <Select
+          label="Status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="all">All statuses</option>
+          {EVENT_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </Select>
+      </div>
       <Table
         columns={columns}
         rows={rows}
-        empty={query ? 'No events match your search.' : 'No events yet. Create the first one.'}
+        pageSize={10}
+        empty={
+          query || statusFilter !== 'all'
+            ? 'No events match your search.'
+            : 'No events yet. Create the first one.'
+        }
       />
 
       <Modal
@@ -169,6 +204,15 @@ export default function Events() {
         onClose={close}
       >
         <form onSubmit={save} className="space-y-4" noValidate>
+          <ImageField
+            label="Event picture (optional)"
+            shape="wide"
+            max={1200}
+            value={f.image}
+            onChange={(image) => setF({ ...f, image })}
+            hint="Shown on the home page and the event page. A wide photo works best."
+            error={errors.image}
+          />
           <Input label="Event name" value={f.name} onChange={set('name')} error={errors.name} />
           <div className="grid gap-4 sm:grid-cols-3">
             <Input label="Date" type="date" value={f.date} onChange={set('date')} />

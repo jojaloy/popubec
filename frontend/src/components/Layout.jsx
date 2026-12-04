@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Button } from './ui'
+import { Avatar, Button } from './ui'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 const P = {
@@ -40,12 +40,13 @@ const browse = {
   items: [
     ['/', 'Home', P.home],
     ['/about', 'About', P.info],
-    ['/event', 'Event', P.event],
+    ['/events', 'Events', P.event],
+    ['/tenants', 'Tenants', P.users],
   ],
 }
 const nav = {
   Visitor: [browse],
-  User: [browse],
+  User: [browse, { title: 'My account', items: [['/account', 'My profile', P.user]] }],
   Tenant: [
     browse,
     {
@@ -65,6 +66,7 @@ const nav = {
       items: [
         ['/', 'Home', P.home],
         ['/admin', 'Dashboard', P.grid],
+        ['/account', 'My profile', P.user],
       ],
     },
     {
@@ -79,7 +81,7 @@ const nav = {
 }
 export default function Layout() {
   const { role, user, logout } = useAuth(),
-    { tents, availableTents, applications } = useApp(),
+    { applications } = useApp(),
     go = useNavigate(),
     { pathname } = useLocation()
   const [open, setOpen] = useState(false)
@@ -122,7 +124,19 @@ export default function Layout() {
               </p>
               <div className="space-y-1">
                 {g.items.map(([to, label, d]) => (
-                  <NavLink key={to} to={to} end className={link}>
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end
+                    className={({ isActive }) =>
+                      link({
+                        isActive:
+                          isActive ||
+                          (to === '/events' && pathname.startsWith('/event/')) ||
+                          (to === '/tenants' && pathname.startsWith('/tenants/')),
+                      })
+                    }
+                  >
                     <Icon d={d} />
                     {label}
                     {to === '/admin/applications' && pendingCount > 0 && (
@@ -142,13 +156,18 @@ export default function Layout() {
         <div className="border-t border-white/10 p-4">
           {user ? (
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blush font-display font-semibold text-cocoa">
-                {user.name[0].toUpperCase()}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{user.name}</p>
-                <p className="text-xs text-white/60">{role}</p>
-              </div>
+              <Link
+                to={role === 'Tenant' ? '/profile/edit' : '/account'}
+                onClick={() => setOpen(false)}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:bg-white/10"
+                title="Edit my profile"
+              >
+                <Avatar src={user.avatar} name={user.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{user.name}</p>
+                  <p className="text-xs text-white/60">{role}</p>
+                </div>
+              </Link>
               <button
                 onClick={() => {
                   logout()
@@ -194,14 +213,6 @@ export default function Layout() {
           <p className="flex-1 truncate font-display text-lg font-semibold">
             {current ? current[1] : 'The Popubec'}
           </p>
-          {tents.length > 0 && (
-            <div className="hidden rounded-md border border-cocoa/15 bg-paper px-3 py-1 text-center sm:block">
-              <p className="text-xs text-cocoa/60">Tents available</p>
-              <p className="text-sm font-semibold">
-                {availableTents} of {tents.length}
-              </p>
-            </div>
-          )}
           <Link to={cta[0]}>
             <Button className="hidden sm:block">{cta[1]}</Button>
           </Link>

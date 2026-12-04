@@ -4,9 +4,9 @@ import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useFeedback } from '../context/FeedbackContext'
 import useBusy from '../hooks/useBusy'
-import { Button, Card, Input, Modal, Table, Textarea } from '../components/ui'
+import { Avatar, Button, Card, ImageField, Input, Modal, Table, Textarea } from '../components/ui'
 import { peso } from '../lib/format'
-const blank = { name: '', price: '', description: '' }
+const blank = { name: '', price: '', description: '', image: '' }
 export default function MyProducts() {
   const { user } = useAuth(),
     { products, saveProduct, removeProduct, tenants } = useApp()
@@ -35,7 +35,11 @@ export default function MyProducts() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const open = (p) => {
     setEditing(p ? p.id : 'new')
-    setF(p ? { name: p.name, price: String(p.price), description: p.description } : blank)
+    setF(
+      p
+        ? { name: p.name, price: String(p.price), description: p.description, image: p.image ?? '' }
+        : blank,
+    )
     setErrs({})
   }
   const close = () => setEditing(null)
@@ -50,7 +54,7 @@ export default function MyProducts() {
     if (Object.keys(v).length) return
     const result = await run(() =>
       saveProduct(
-        { name: f.name.trim(), price, description: f.description.trim() },
+        { name: f.name.trim(), price, description: f.description.trim(), image: f.image },
         editing === 'new' ? null : editing,
       ),
     )
@@ -74,6 +78,11 @@ export default function MyProducts() {
     })
   }
   const columns = [
+    {
+      key: 'image',
+      label: '',
+      render: (p) => <Avatar src={p.image} name={p.name} square className="h-12 w-12" />,
+    },
     { key: 'name', label: 'Product' },
     { key: 'price', label: 'Price', render: (p) => peso(p.price) },
     { key: 'description', label: 'Description' },
@@ -108,6 +117,14 @@ export default function MyProducts() {
         onClose={close}
       >
         <form onSubmit={save} className="space-y-4" noValidate>
+          <ImageField
+            label="Product picture (optional)"
+            shape="square"
+            max={800}
+            value={f.image}
+            onChange={(image) => setF({ ...f, image })}
+            error={errs.image}
+          />
           <Input label="Product name" value={f.name} onChange={set('name')} error={errs.name} />
           <Input
             label="Price (PHP)"

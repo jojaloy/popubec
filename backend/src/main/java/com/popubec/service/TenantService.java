@@ -5,6 +5,7 @@ import com.popubec.entity.User;
 import com.popubec.exception.ApiException;
 import com.popubec.repository.TenantRepository;
 import com.popubec.repository.UserRepository;
+import com.popubec.rules.ImageRules;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,10 +58,13 @@ public class TenantService {
         tenant.setCategory(draft.getCategory().trim());
         tenant.setDescription(draft.getDescription() == null ? "" : draft.getDescription().trim());
         tenant.setContact(draft.getContact() == null ? "" : draft.getContact().trim());
+        tenant.setImage(ImageRules.clean(draft.getImage(), "image"));
         Tenant saved = tenants.save(tenant);
 
         owner.setTenantId(saved.getId());
         owner.setName(saved.getName());
+        // A business owner's profile picture is the business picture.
+        owner.setAvatar(saved.getImage());
         users.save(owner);
         return Map.of("tenant", saved, "user", owner);
     }

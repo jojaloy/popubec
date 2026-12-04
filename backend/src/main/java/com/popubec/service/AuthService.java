@@ -3,6 +3,7 @@ package com.popubec.service;
 import com.popubec.entity.User;
 import com.popubec.exception.ApiException;
 import com.popubec.repository.UserRepository;
+import com.popubec.rules.ImageRules;
 import com.popubec.security.Access;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -58,6 +59,17 @@ public class AuthService {
             .filter(found -> encoder.matches(password, found.getPasswordHash()))
             .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Incorrect email or password."));
         return session(user);
+    }
+
+    /** Shoppers and admins change their own name and profile picture. */
+    public User updateAccount(User current, Map<String, String> body) {
+        String name = text(body.get("name"));
+        if (name.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Your name is required.", Map.of("name", "Your name is required."));
+        }
+        current.setName(name);
+        if (body.containsKey("avatar")) current.setAvatar(ImageRules.clean(body.get("avatar"), "avatar"));
+        return users.save(current);
     }
 
     private Map<String, Object> session(User user) {

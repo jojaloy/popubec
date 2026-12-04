@@ -53,6 +53,11 @@ public class PopUpEvent {
     @Column(nullable = false, length = 20)
     private String status;
 
+    /** A picture as a small data URL. Empty when none was added. */
+    @Column(columnDefinition = "LONGTEXT")
+    private String image;
+
+
     /** Filled in by EventService when events are read. Never stored. */
     @Transient
     private List<Tent> tents = new ArrayList<>();
@@ -83,6 +88,9 @@ public class PopUpEvent {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getImage() { return image; }
+    public void setImage(String image) { this.image = image; }
 
     public List<Tent> getTents() { return tents; }
     public void setTents(List<Tent> tents) { this.tents = tents; }

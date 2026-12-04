@@ -168,7 +168,12 @@ export default function Applications() {
         </Select>
       </div>
 
-      <Table columns={columns} rows={rows} empty="No applications match these filters." />
+      <Table
+        columns={columns}
+        rows={rows}
+        pageSize={10}
+        empty="No applications match these filters."
+      />
 
       <Modal
         wide

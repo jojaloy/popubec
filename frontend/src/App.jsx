@@ -4,10 +4,12 @@ import ProtectedRoute from './components/ProtectedRoute'
 import ServerGate from './components/ServerGate'
 import { useApp } from './context/AppContext'
 import About from './pages/About'
+import Account from './pages/Account'
 import Apply from './pages/Apply'
 import ApplicationStatus from './pages/ApplicationStatus'
 import EditProfile from './pages/EditProfile'
 import Event from './pages/Event'
+import EventList from './pages/EventList'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import MyProducts from './pages/MyProducts'
@@ -15,6 +17,7 @@ import NotFound from './pages/NotFound'
 import Register from './pages/Register'
 import Reservations from './pages/Reservations'
 import TenantProfile from './pages/TenantProfile'
+import Tenants from './pages/Tenants'
 import AdminApplications from './pages/admin/Applications'
 import AdminDashboard from './pages/admin/Dashboard'
 import AdminEvents from './pages/admin/Events'
@@ -22,6 +25,7 @@ import AdminTenants from './pages/admin/Tenants'
 
 const TENANT = ['Tenant']
 const ADMIN = ['Admin']
+const SHOPPER_OR_ADMIN = ['User', 'Admin']
 const guard = (roles, page) => <ProtectedRoute roles={roles}>{page}</ProtectedRoute>
 
 export default function App() {
@@ -36,9 +40,14 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route path="events" element={<EventList />} />
         <Route path="event" element={<Event />} />
         <Route path="event/:id" element={<Event />} />
+        <Route path="tenants" element={<Tenants />} />
         <Route path="tenants/:id" element={<TenantProfile />} />
+
+        {/* Shopper and admin */}
+        <Route path="account" element={guard(SHOPPER_OR_ADMIN, <Account />)} />
 
         {/* Tenant */}
         <Route path="apply" element={guard(TENANT, <Apply />)} />
