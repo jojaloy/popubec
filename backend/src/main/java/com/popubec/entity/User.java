@@ -39,6 +39,10 @@ public class User {
     /** Set once a Tenant user has created a business profile. */
     private Long tenantId;
 
+    /** A picture as a small data URL. Empty when none was added. */
+    @Column(columnDefinition = "LONGTEXT")
+    private String avatar;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -56,4 +60,7 @@ public class User {
 
     public Long getTenantId() { return tenantId; }
     public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
+
+    public String getAvatar() { return avatar; }
+    public void setAvatar(String avatar) { this.avatar = avatar; }
 }

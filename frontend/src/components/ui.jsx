@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { IMAGE_ACCEPT, readImage } from '../lib/image'
 import { compareValues } from '../lib/sort'
 const cx = (...a) => a.filter(Boolean).join(' ')
 /** `loading` disables the button and swaps its label for `loadingText` while a request runs. */
@@ -239,3 +240,101 @@ export const Notice = ({ tone: kind = 'info', className, ...p }) => (
     {...p}
   />
 )
+
+/** A picture with a letter fallback. Size it with `className` (for example "h-12 w-12 text-lg"). */
+export const Avatar = ({ src, name = '?', square = false, className = 'h-9 w-9' }) =>
+  src ? (
+    <img
+      src={src}
+      alt=""
+      className={cx('shrink-0 object-cover', square ? 'rounded-lg' : 'rounded-full', className)}
+    />
+  ) : (
+    <span
+      className={cx(
+        'grid shrink-0 place-items-center font-display font-semibold text-cocoa',
+        square ? 'rounded-lg bg-blush/40' : 'rounded-full bg-blush',
+        className,
+      )}
+    >
+      {(name.trim()[0] ?? '?').toUpperCase()}
+    </span>
+  )
+
+const PREVIEW = {
+  round: 'h-20 w-20 rounded-full',
+  square: 'h-20 w-20 rounded-lg',
+  wide: 'h-20 w-32 rounded-lg',
+}
+/**
+ * Pick a picture from the device. `value` is a data URL (or ''), and `onChange` receives the
+ * shrunken data URL, or '' when the picture is removed. `max` is the longest side in pixels.
+ */
+export function ImageField({ label, value, onChange, shape = 'square', max = 800, hint, error }) {
+  const input = useRef(null)
+  const [problem, setProblem] = useState('')
+  const pick = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      setProblem('')
+      onChange(await readImage(file, { max }))
+    } catch (err) {
+      setProblem(err.message)
+    }
+  }
+  const message = problem || error
+  return (
+    <div className="text-sm font-medium">
+      <p>{label}</p>
+      <div className="mt-1 flex items-center gap-4">
+        {value ? (
+          <img src={value} alt="" className={cx('shrink-0 object-cover', PREVIEW[shape])} />
+        ) : (
+          <span
+            className={cx(
+              'grid shrink-0 place-items-center border-2 border-dashed border-cocoa/25 bg-paper text-xs font-normal text-cocoa/60',
+              PREVIEW[shape],
+            )}
+          >
+            No picture
+          </span>
+        )}
+        <div className="space-y-2">
+          <input
+            ref={input}
+            type="file"
+            accept={IMAGE_ACCEPT}
+            onChange={pick}
+            className="hidden"
+            aria-label={label}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="ghost" onClick={() => input.current.click()}>
+              {value ? 'Change picture' : 'Add picture'}
+            </Button>
+            {value && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setProblem('')
+                  onChange('')
+                }}
+              >
+                Remove
+              </Button>
+            )}
+          </div>
+          {hint && <p className="text-xs font-normal text-cocoa/60">{hint}</p>}
+        </div>
+      </div>
+      {message && (
+        <span role="alert" className="mt-1 block text-xs text-rose">
+          {message}
+        </span>
+      )}
+    </div>
+  )
+}

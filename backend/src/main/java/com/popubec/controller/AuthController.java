@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,6 +38,12 @@ public class AuthController {
     @GetMapping("/me")
     public User me(HttpServletRequest request) {
         return access.requireLogin(request);
+    }
+
+    /** The signed-in user changes their own name and profile picture. */
+    @PutMapping("/me")
+    public User updateMe(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        return auth.updateAccount(access.requireLogin(request), body);
     }
 
     @PostMapping("/logout")

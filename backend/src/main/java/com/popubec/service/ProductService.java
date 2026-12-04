@@ -4,6 +4,7 @@ import com.popubec.entity.Product;
 import com.popubec.entity.User;
 import com.popubec.exception.ApiException;
 import com.popubec.repository.ProductRepository;
+import com.popubec.rules.ImageRules;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +69,7 @@ public class ProductService {
         product.setName(draft.getName().trim());
         product.setPrice(draft.getPrice());
         product.setDescription(draft.getDescription() == null ? "" : draft.getDescription().trim());
+        product.setImage(ImageRules.clean(draft.getImage(), "image"));
         return product;
     }
 }

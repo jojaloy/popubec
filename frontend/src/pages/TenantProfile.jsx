@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { RatingPanel } from '../components/Rating'
-import { Card, Stat } from '../components/ui'
+import { Avatar, Card, Stat } from '../components/ui'
 import { peso } from '../lib/format'
 import { HOLDING } from '../lib/tents'
 export default function TenantProfile() {
@@ -26,14 +26,12 @@ export default function TenantProfile() {
     .map((a) => ({ application: a, event: events.find((e) => e.id === a.eventId) }))
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <Link to="/" className="text-sm font-semibold text-rose hover:underline">
+      <Link to="/tenants" className="text-sm font-semibold text-rose hover:underline">
         ← All tenants
       </Link>
       <Card>
         <div className="flex items-start gap-4">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-blush/40 font-display text-2xl font-semibold">
-            {tenant.name[0]}
-          </span>
+          <Avatar src={tenant.image} name={tenant.name} square className="h-16 w-16 text-2xl" />
           <div className="min-w-0">
             <h1 className="text-3xl">{tenant.name}</h1>
             <p className="text-xs font-semibold uppercase tracking-wide text-rose">
@@ -65,6 +63,13 @@ export default function TenantProfile() {
           <div className="grid gap-3 sm:grid-cols-2">
             {items.map((p) => (
               <Card key={p.id}>
+                {p.image && (
+                  <img
+                    src={p.image}
+                    alt={p.name}
+                    className="mb-3 h-40 w-full rounded-md object-cover"
+                  />
+                )}
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-base">{p.name}</h3>
                   <span className="shrink-0 font-semibold text-rose">{peso(p.price)}</span>

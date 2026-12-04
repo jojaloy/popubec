@@ -6,6 +6,7 @@ import com.popubec.entity.Tent;
 import com.popubec.exception.ApiException;
 import com.popubec.repository.ApplicationRepository;
 import com.popubec.repository.EventRepository;
+import com.popubec.rules.ImageRules;
 import com.popubec.rules.TentRules;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,6 +66,7 @@ public class EventService {
         event.setDescription(blankTo(draft.getDescription(), ""));
         event.setTotalTents(draft.getTotalTents());
         event.setStatus(blankTo(draft.getStatus(), PopUpEvent.DRAFT));
+        event.setImage(ImageRules.clean(draft.getImage(), "image"));
         return fillTents(events.save(event));
     }
 

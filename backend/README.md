@@ -40,6 +40,7 @@ Send the token from login as `Authorization: Bearer <token>`. Errors look like
 | ------ | ------------------------------- | ----------------- |
 | POST   | `/api/auth/register`, `/login`  | anyone            |
 | GET    | `/api/auth/me`                  | signed in         |
+| PUT    | `/api/auth/me`                  | signed in (name, profile picture) |
 | POST   | `/api/auth/logout`              | signed in         |
 | GET    | `/api/events`, `/{id}`, `/{id}/tents` | anyone (drafts: Admin only) |
 | POST / PUT / DELETE | `/api/events`, `/api/events/{id}` | Admin |
@@ -54,6 +55,12 @@ Send the token from login as `Authorization: Bearer <token>`. Errors look like
 | GET    | `/api/ratings`                  | anyone            |
 | PUT    | `/api/ratings`                  | User              |
 | POST   | `/api/admin/reset-demo`         | Admin             |
+
+## Pictures
+
+Users, tenants, products and events have an optional picture, stored as a small `data:image/...;base64,...`
+string in a `LONGTEXT` column (`rules/ImageRules` checks the type and a size limit of about 500 KB).
+The React app shrinks each picture before upload. `ddl-auto=update` adds the new columns on the next start.
 
 ## Rules
 
