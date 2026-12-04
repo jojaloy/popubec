@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import { RatingPanel } from '../components/Rating'
 import TentMap from '../components/TentMap'
@@ -6,6 +6,7 @@ import { Button, Card, Stat, StatusBadge } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { applicationBlocker } from '../lib/applications'
+import { sortEvents } from '../lib/eventList'
 import { formatDate, formatTimeRange } from '../lib/format'
 import { ACTIVE, summarizeTents } from '../lib/tents'
 
@@ -84,22 +85,7 @@ export default function Event() {
   return (
     <div className="space-y-6">
       {visible.length > 1 && (
-        <nav className="flex flex-wrap gap-2" aria-label="Events">
-          {visible.map((e) => (
-            <Link
-              key={e.id}
-              to={`/event/${e.id}`}
-              aria-current={e.id === event.id ? 'page' : undefined}
-              className={`rounded-full border px-3 py-1 text-sm font-medium ${
-                e.id === event.id
-                  ? 'border-rose bg-rose text-white'
-                  : 'border-cocoa/25 bg-white hover:bg-cocoa/5'
-              }`}
-            >
-              {e.name}
-            </Link>
-          ))}
-        </nav>
+        <EventSwitcher events={sortEvents(visible, 'soonest')} current={event} />
       )}
 
       <PageHeader
@@ -160,6 +146,53 @@ export default function Event() {
           <RatingPanel targetType="Event" targetId={event.id} />
         </div>
       </div>
+    </div>
+  )
+}
+
+/** A few events show as quick pills. Many events switch to a dropdown so the page stays tidy. */
+const MAX_PILLS = 4
+
+function EventSwitcher({ events, current }) {
+  const go = useNavigate()
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {events.length <= MAX_PILLS ? (
+        <nav className="flex flex-wrap gap-2" aria-label="Events">
+          {events.map((e) => (
+            <Link
+              key={e.id}
+              to={`/event/${e.id}`}
+              aria-current={e.id === current.id ? 'page' : undefined}
+              className={`rounded-full border px-3 py-1 text-sm font-medium ${
+                e.id === current.id
+                  ? 'border-rose bg-rose text-white'
+                  : 'border-cocoa/25 bg-white hover:bg-cocoa/5'
+              }`}
+            >
+              {e.name}
+            </Link>
+          ))}
+        </nav>
+      ) : (
+        <label className="flex items-center gap-2 text-sm font-medium">
+          Event
+          <select
+            value={current.id}
+            onChange={(e) => go(`/event/${e.target.value}`)}
+            className="max-w-64 rounded-md border border-cocoa/25 bg-white px-3 py-1.5 text-sm"
+          >
+            {events.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <Link to="/events" className="ml-auto text-sm font-semibold text-rose hover:underline">
+        All events →
+      </Link>
     </div>
   )
 }

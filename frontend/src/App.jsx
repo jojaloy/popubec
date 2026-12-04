@@ -8,6 +8,7 @@ import Apply from './pages/Apply'
 import ApplicationStatus from './pages/ApplicationStatus'
 import EditProfile from './pages/EditProfile'
 import Event from './pages/Event'
+import EventList from './pages/EventList'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import MyProducts from './pages/MyProducts'
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route path="events" element={<EventList />} />
         <Route path="event" element={<Event />} />
         <Route path="event/:id" element={<Event />} />
         <Route path="tenants/:id" element={<TenantProfile />} />

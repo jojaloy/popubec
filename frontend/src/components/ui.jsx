@@ -96,8 +96,9 @@ export function Modal({ open, title, onClose, wide, children }) {
  * A column with a `sortValue(row)` function gets a clickable header that sorts the rows.
  * Without a click the rows keep the order they were given in.
  */
-export function Table({ columns, rows, empty = 'Nothing here yet.' }) {
+export function Table({ columns, rows, empty = 'Nothing here yet.', pageSize }) {
   const [sort, setSort] = useState(null) // { key, dir: 'asc' | 'desc' }
+  const [page, setPage] = useState(1)
   const sortColumn = columns.find((c) => c.key === sort?.key)
   const shown = sortColumn?.sortValue
     ? [...rows].sort(
@@ -107,8 +108,17 @@ export function Table({ columns, rows, empty = 'Nothing here yet.' }) {
       )
     : rows
 
-  const toggle = (key) =>
+  const toggle = (key) => {
     setSort((now) => ({ key, dir: now?.key === key && now.dir === 'asc' ? 'desc' : 'asc' }))
+    setPage(1)
+  }
+
+  // With a pageSize the table shows one page at a time. The page is clamped, so searching or
+  // deleting rows never leaves you on a page that no longer exists.
+  const pages = pageSize ? Math.max(1, Math.ceil(shown.length / pageSize)) : 1
+  const current = Math.min(page, pages)
+  const firstRow = pageSize ? (current - 1) * pageSize : 0
+  const pageRows = pageSize ? shown.slice(firstRow, firstRow + pageSize) : shown
 
   return (
     <div className="overflow-x-auto rounded-lg border border-cocoa/15 bg-white shadow-sm">
@@ -146,8 +156,8 @@ export function Table({ columns, rows, empty = 'Nothing here yet.' }) {
           </tr>
         </thead>
         <tbody>
-          {shown.length ? (
-            shown.map((r, i) => (
+          {pageRows.length ? (
+            pageRows.map((r, i) => (
               <tr key={r.id ?? i} className="border-t border-cocoa/10">
                 {columns.map((c) => (
                   <td key={c.key} className="p-3">
@@ -165,6 +175,34 @@ export function Table({ columns, rows, empty = 'Nothing here yet.' }) {
           )}
         </tbody>
       </table>
+      {pages > 1 && (
+        <div className="flex items-center justify-between gap-3 border-t border-cocoa/10 p-3 text-xs">
+          <span aria-live="polite">
+            {firstRow + 1}–{firstRow + pageRows.length} of {shown.length}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="rounded border border-cocoa/25 px-3 py-1 font-semibold disabled:opacity-40"
+              disabled={current === 1}
+              onClick={() => setPage(current - 1)}
+            >
+              Previous
+            </button>
+            <span>
+              Page {current} of {pages}
+            </span>
+            <button
+              type="button"
+              className="rounded border border-cocoa/25 px-3 py-1 font-semibold disabled:opacity-40"
+              disabled={current === pages}
+              onClick={() => setPage(current + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
