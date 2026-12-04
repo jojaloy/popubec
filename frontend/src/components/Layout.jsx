@@ -40,7 +40,7 @@ const browse = {
   items: [
     ['/', 'Home', P.home],
     ['/about', 'About', P.info],
-    ['/event', 'Event', P.event],
+    ['/events', 'Events', P.event],
   ],
 }
 const nav = {
@@ -122,7 +122,16 @@ export default function Layout() {
               </p>
               <div className="space-y-1">
                 {g.items.map(([to, label, d]) => (
-                  <NavLink key={to} to={to} end className={link}>
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end
+                    className={({ isActive }) =>
+                      link({
+                        isActive: isActive || (to === '/events' && pathname.startsWith('/event/')),
+                      })
+                    }
+                  >
                     <Icon d={d} />
                     {label}
                     {to === '/admin/applications' && pendingCount > 0 && (

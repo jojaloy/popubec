@@ -5,7 +5,7 @@ import { Button, Input, Modal, Select, StatusBadge, Table, Textarea } from '../.
 import { useApp } from '../../context/AppContext'
 import { useFeedback } from '../../context/FeedbackContext'
 import useBusy from '../../hooks/useBusy'
-import { matches } from '../../lib/search'
+import { filterEvents } from '../../lib/eventList'
 import { EVENT_STATUSES, MAX_TENTS } from '../../lib/events'
 import { formatDate } from '../../lib/format'
 import { summarizeTents } from '../../lib/tents'
@@ -40,6 +40,7 @@ export default function Events() {
   const [f, setF] = useState(BLANK)
   const [errors, setErrors] = useState({})
   const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
   const { toast, confirm } = useFeedback()
   const [busy, run] = useBusy()
 
@@ -87,7 +88,7 @@ export default function Events() {
     })
   }
 
-  const rows = events.filter((e) => matches(query, e.name, e.venue, e.status))
+  const rows = filterEvents(events, { query, status: statusFilter })
 
   const columns = [
     {
@@ -150,16 +151,35 @@ export default function Events() {
         subtitle="Create pop-up events, set how many tents they have, and publish them."
         action={<Button onClick={() => open(null)}>New event</Button>}
       />
-      <Input
-        label="Search events"
-        placeholder="Name, location or status"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+        <Input
+          label="Search events"
+          placeholder="Name, location or description"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <Select
+          label="Status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="all">All statuses</option>
+          {EVENT_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </Select>
+      </div>
       <Table
         columns={columns}
         rows={rows}
-        empty={query ? 'No events match your search.' : 'No events yet. Create the first one.'}
+        pageSize={10}
+        empty={
+          query || statusFilter !== 'all'
+            ? 'No events match your search.'
+            : 'No events yet. Create the first one.'
+        }
       />
 
       <Modal
