@@ -16,10 +16,10 @@ export const Button = ({
     disabled={disabled || loading}
     aria-busy={loading || undefined}
     className={cx(
-      'rounded-md border px-4 py-2 text-sm font-semibold disabled:opacity-50',
+      'inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
       variant === 'primary'
-        ? 'border-rose bg-rose text-white hover:bg-rose/90'
-        : 'border-cocoa/25 bg-white text-cocoa hover:bg-cocoa/5',
+        ? 'border-rose bg-rose text-white shadow-sm shadow-rose/20 hover:bg-rose/90'
+        : 'border-cocoa/20 bg-white text-cocoa hover:border-cocoa/35 hover:bg-cocoa/[0.03]',
       className,
     )}
     {...p}
@@ -30,13 +30,13 @@ export const Button = ({
 export function Field({ label, error, as: Tag = 'input', className, ...props }) {
   const errorId = useId()
   return (
-    <div className="text-sm font-medium">
+    <div className="text-sm font-medium text-cocoa/90">
       <label className="block">
-        {label}
+        <span className="text-xs font-semibold uppercase tracking-wide text-cocoa/65">{label}</span>
         <Tag
           className={cx(
-            'mt-1 w-full rounded-md border bg-white px-3 py-2 text-sm',
-            error ? 'border-rose' : 'border-cocoa/25',
+            'mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm font-normal text-cocoa transition-colors placeholder:text-cocoa/40 focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/15 disabled:cursor-not-allowed disabled:bg-paper disabled:text-cocoa/60',
+            error ? 'border-rose' : 'border-cocoa/20 hover:border-cocoa/35',
             className,
           )}
           aria-invalid={error ? true : undefined}
@@ -45,7 +45,7 @@ export function Field({ label, error, as: Tag = 'input', className, ...props }) 
         />
       </label>
       {error && (
-        <span id={errorId} className="mt-1 block text-xs text-rose">
+        <span id={errorId} className="mt-1.5 block text-xs font-medium text-rose">
           {error}
         </span>
       )}
@@ -57,14 +57,18 @@ export const Select = (p) => <Field as="select" {...p} />
 export const Textarea = (p) => <Field as="textarea" rows={4} {...p} />
 export const Card = ({ className, ...p }) => (
   <div
-    className={cx('rounded-lg border border-cocoa/15 bg-white p-5 shadow-sm', className)}
+    className={cx(
+      'rounded-2xl border border-cocoa/10 bg-white shadow-[0_1px_3px_rgba(74,50,40,0.04),0_6px_18px_rgba(74,50,40,0.03)]',
+      !className?.includes('p-0') && 'p-5',
+      className,
+    )}
     {...p}
   />
 )
 export const Stat = ({ label, value }) => (
   <div>
-    <p className="text-xs font-semibold uppercase tracking-wide text-cocoa/60">{label}</p>
-    <p className="mt-1 text-sm font-medium">{value}</p>
+    <p className="text-[11px] font-semibold uppercase tracking-wider text-cocoa/55">{label}</p>
+    <p className="mt-1 text-sm font-semibold text-cocoa">{value}</p>
   </div>
 )
 export function Modal({ open, title, onClose, wide, children }) {
@@ -75,16 +79,26 @@ export function Modal({ open, title, onClose, wide, children }) {
   }, [onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-cocoa/50 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-cocoa/45 p-4 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
       <Card
         role="dialog"
         aria-modal="true"
-        className={cx('max-h-[90vh] w-full overflow-y-auto', wide ? 'max-w-2xl' : 'max-w-md')}
+        className={cx(
+          'max-h-[90vh] w-full overflow-y-auto p-6 shadow-xl',
+          wide ? 'max-w-2xl' : 'max-w-md',
+        )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between gap-3 border-b border-cocoa/10 pb-3">
           <h2 className="text-xl">{title}</h2>
-          <button onClick={onClose} aria-label="Close">
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-cocoa/60 transition-colors hover:bg-cocoa/10 hover:text-cocoa"
+          >
             ✕
           </button>
         </div>
@@ -122,14 +136,14 @@ export function Table({ columns, rows, empty = 'Nothing here yet.', pageSize }) 
   const pageRows = pageSize ? shown.slice(firstRow, firstRow + pageSize) : shown
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-cocoa/15 bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-2xl border border-cocoa/10 bg-white shadow-[0_1px_3px_rgba(74,50,40,0.04),0_6px_18px_rgba(74,50,40,0.03)]">
       <table className="w-full text-left text-sm">
-        <thead className="bg-cocoa/5 text-xs uppercase tracking-wide text-cocoa/70">
+        <thead className="border-b border-cocoa/10 bg-paper/80 text-[11px] uppercase tracking-wider text-cocoa/60">
           <tr>
             {columns.map((c) => (
               <th
                 key={c.key}
-                className="p-3 font-semibold"
+                className="px-4 py-3 font-semibold"
                 aria-sort={
                   sort?.key === c.key
                     ? sort.dir === 'asc'
@@ -142,10 +156,10 @@ export function Table({ columns, rows, empty = 'Nothing here yet.', pageSize }) 
                   <button
                     type="button"
                     onClick={() => toggle(c.key)}
-                    className="inline-flex items-center gap-1 uppercase hover:text-cocoa"
+                    className="inline-flex cursor-pointer items-center gap-1.5 uppercase transition-colors hover:text-cocoa"
                   >
                     {c.label}
-                    <span aria-hidden="true">
+                    <span aria-hidden="true" className="text-[10px]">
                       {sort?.key === c.key ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'}
                     </span>
                   </button>
@@ -159,9 +173,12 @@ export function Table({ columns, rows, empty = 'Nothing here yet.', pageSize }) 
         <tbody>
           {pageRows.length ? (
             pageRows.map((r, i) => (
-              <tr key={r.id ?? i} className="border-t border-cocoa/10">
+              <tr
+                key={r.id ?? i}
+                className="border-t border-cocoa/[0.07] transition-colors first:border-t-0 hover:bg-paper/60"
+              >
                 {columns.map((c) => (
-                  <td key={c.key} className="p-3">
+                  <td key={c.key} className="px-4 py-3.5 align-middle">
                     {c.render ? c.render(r) : r[c.key]}
                   </td>
                 ))}
@@ -169,7 +186,7 @@ export function Table({ columns, rows, empty = 'Nothing here yet.', pageSize }) 
             ))
           ) : (
             <tr>
-              <td className="p-6 text-center" colSpan={columns.length}>
+              <td className="px-4 py-10 text-center text-cocoa/60" colSpan={columns.length}>
                 {empty}
               </td>
             </tr>
@@ -177,25 +194,25 @@ export function Table({ columns, rows, empty = 'Nothing here yet.', pageSize }) 
         </tbody>
       </table>
       {pages > 1 && (
-        <div className="flex items-center justify-between gap-3 border-t border-cocoa/10 p-3 text-xs">
-          <span aria-live="polite">
+        <div className="flex items-center justify-between gap-3 border-t border-cocoa/10 bg-paper/40 px-4 py-3 text-xs text-cocoa/70">
+          <span aria-live="polite" className="font-medium">
             {firstRow + 1}–{firstRow + pageRows.length} of {shown.length}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="rounded border border-cocoa/25 px-3 py-1 font-semibold disabled:opacity-40"
+              className="cursor-pointer rounded-lg border border-cocoa/20 bg-white px-3 py-1.5 font-semibold text-cocoa transition-colors hover:bg-cocoa/[0.04] disabled:cursor-not-allowed disabled:opacity-40"
               disabled={current === 1}
               onClick={() => setPage(current - 1)}
             >
               Previous
             </button>
-            <span>
+            <span className="px-1 font-medium">
               Page {current} of {pages}
             </span>
             <button
               type="button"
-              className="rounded border border-cocoa/25 px-3 py-1 font-semibold disabled:opacity-40"
+              className="cursor-pointer rounded-lg border border-cocoa/20 bg-white px-3 py-1.5 font-semibold text-cocoa transition-colors hover:bg-cocoa/[0.04] disabled:cursor-not-allowed disabled:opacity-40"
               disabled={current === pages}
               onClick={() => setPage(current + 1)}
             >
@@ -208,21 +225,26 @@ export function Table({ columns, rows, empty = 'Nothing here yet.', pageSize }) 
   )
 }
 const tone = {
-  Pending: 'bg-amber-100 text-amber-900',
-  Approved: 'bg-sky-100 text-sky-900',
-  Confirmed: 'bg-emerald-100 text-emerald-900',
-  Rejected: 'bg-red-100 text-red-900',
-  Cancelled: 'bg-cocoa/10 text-cocoa',
-  Available: 'bg-emerald-100 text-emerald-900',
-  Reserved: 'bg-amber-100 text-amber-900',
-  Draft: 'bg-cocoa/10 text-cocoa',
-  Published: 'bg-emerald-100 text-emerald-900',
-  Completed: 'bg-sky-100 text-sky-900',
-  Active: 'bg-emerald-100 text-emerald-900',
-  Inactive: 'bg-cocoa/10 text-cocoa',
+  Pending: 'bg-amber-50 text-amber-800 ring-amber-200',
+  Approved: 'bg-sky-50 text-sky-800 ring-sky-200',
+  Confirmed: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  Rejected: 'bg-red-50 text-red-800 ring-red-200',
+  Cancelled: 'bg-cocoa/5 text-cocoa/70 ring-cocoa/15',
+  Available: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  Reserved: 'bg-amber-50 text-amber-800 ring-amber-200',
+  Draft: 'bg-cocoa/5 text-cocoa/70 ring-cocoa/15',
+  Published: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  Completed: 'bg-sky-50 text-sky-800 ring-sky-200',
+  Active: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+  Inactive: 'bg-cocoa/5 text-cocoa/70 ring-cocoa/15',
 }
 export const StatusBadge = ({ status }) => (
-  <span className={cx('rounded-full px-2.5 py-0.5 text-xs font-semibold', tone[status])}>
+  <span
+    className={cx(
+      'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset',
+      tone[status],
+    )}
+  >
     {status}
   </span>
 )
@@ -231,9 +253,9 @@ export const Notice = ({ tone: kind = 'info', className, ...p }) => (
   <div
     role={kind === 'error' ? 'alert' : 'status'}
     className={cx(
-      'rounded-md border px-4 py-3 text-sm',
-      kind === 'error' && 'border-rose/40 bg-rose/10 text-rose',
-      kind === 'success' && 'border-emerald-300 bg-emerald-50 text-emerald-900',
+      'rounded-xl border px-4 py-3 text-sm leading-relaxed',
+      kind === 'error' && 'border-rose/30 bg-rose/[0.06] text-rose',
+      kind === 'success' && 'border-emerald-200 bg-emerald-50/80 text-emerald-900',
       kind === 'info' && 'border-cocoa/15 bg-white',
       className,
     )}
@@ -263,8 +285,8 @@ export const Avatar = ({ src, name = '?', square = false, className = 'h-9 w-9' 
 
 const PREVIEW = {
   round: 'h-20 w-20 rounded-full',
-  square: 'h-20 w-20 rounded-lg',
-  wide: 'h-20 w-32 rounded-lg',
+  square: 'h-20 w-20 rounded-xl',
+  wide: 'h-20 w-32 rounded-xl',
 }
 /**
  * Pick a picture from the device. `value` is a data URL (or ''), and `onChange` receives the
@@ -286,15 +308,19 @@ export function ImageField({ label, value, onChange, shape = 'square', max = 800
   }
   const message = problem || error
   return (
-    <div className="text-sm font-medium">
-      <p>{label}</p>
-      <div className="mt-1 flex items-center gap-4">
+    <div className="text-sm font-medium text-cocoa/90">
+      <p className="text-xs font-semibold uppercase tracking-wide text-cocoa/65">{label}</p>
+      <div className="mt-2 flex items-center gap-4">
         {value ? (
-          <img src={value} alt="" className={cx('shrink-0 object-cover', PREVIEW[shape])} />
+          <img
+            src={value}
+            alt=""
+            className={cx('shrink-0 border border-cocoa/10 object-cover shadow-xs', PREVIEW[shape])}
+          />
         ) : (
           <span
             className={cx(
-              'grid shrink-0 place-items-center border-2 border-dashed border-cocoa/25 bg-paper text-xs font-normal text-cocoa/60',
+              'grid shrink-0 place-items-center border-2 border-dashed border-cocoa/20 bg-paper text-xs font-normal text-cocoa/55',
               PREVIEW[shape],
             )}
           >
@@ -331,7 +357,7 @@ export function ImageField({ label, value, onChange, shape = 'square', max = 800
         </div>
       </div>
       {message && (
-        <span role="alert" className="mt-1 block text-xs text-rose">
+        <span role="alert" className="mt-1.5 block text-xs font-medium text-rose">
           {message}
         </span>
       )}

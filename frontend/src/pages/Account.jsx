@@ -28,8 +28,8 @@ export default function Account() {
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
         <h1 className="text-3xl">My profile</h1>
-        <p className="mt-1 text-sm">Your name and picture show in the menu.</p>
-        <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
+        <p className="mt-1 text-sm text-cocoa/70">Your name and picture show in the menu.</p>
+        <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
           <ImageField
             label="Profile picture"
             shape="round"
@@ -51,13 +51,15 @@ export default function Account() {
           </Button>
         </form>
       </Card>
-      <Card className="self-start">
-        <h2 className="text-xl">Preview</h2>
-        <div className="mt-3 flex items-center gap-3 rounded-xl border-2 border-cocoa/30 p-4">
+      <Card className="self-start md:sticky md:top-24">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-cocoa/55">Preview</h2>
+        <div className="mt-3 flex items-center gap-3.5 rounded-2xl border border-cocoa/10 bg-paper/70 p-4">
           <Avatar src={avatar} name={name || user.name} className="h-14 w-14 text-xl" />
           <div className="min-w-0">
             <p className="truncate font-semibold">{name.trim() || 'Your name'}</p>
-            <p className="text-xs text-cocoa/60">{role}</p>
+            <p className="mt-0.5 inline-block rounded-full bg-blush/25 px-2.5 py-0.5 text-[11px] font-semibold text-rose">
+              {role}
+            </p>
           </div>
         </div>
       </Card>

@@ -54,8 +54,8 @@ export default function EditProfile() {
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
         <h1 className="text-3xl">My profile</h1>
-        <p className="mt-1 text-sm">This is what visitors see about your business.</p>
-        <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
+        <p className="mt-1 text-sm text-cocoa/70">This is what visitors see about your business.</p>
+        <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
           <ImageField
             label="Profile picture"
             shape="square"
@@ -85,7 +85,7 @@ export default function EditProfile() {
             onChange={set('description')}
             error={errs.description}
           />
-          <p className="-mt-3 text-right text-xs">
+          <p className="-mt-2.5 text-right text-xs text-cocoa/55">
             {f.description.length}/{MAX_DESC}
           </p>
           <Input
@@ -98,16 +98,19 @@ export default function EditProfile() {
             Save profile
           </Button>
           {saved && (
-            <p role="status" className="text-sm font-semibold">
+            <p
+              role="status"
+              className="rounded-xl bg-emerald-50 px-3 py-2 text-center text-sm font-semibold text-emerald-900"
+            >
               Profile saved.
             </p>
           )}
         </form>
       </Card>
-      <Card className="self-start">
-        <h2 className="text-xl">Preview</h2>
-        <div className="mt-3 rounded-xl border-2 border-cocoa/30 p-4">
-          <div className="flex items-center gap-3">
+      <Card className="self-start md:sticky md:top-24">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-cocoa/55">Preview</h2>
+        <div className="mt-3 rounded-2xl border border-cocoa/10 bg-paper/70 p-4">
+          <div className="flex items-center gap-3.5">
             <Avatar
               src={f.image}
               name={f.name || 'Business'}
@@ -116,18 +119,24 @@ export default function EditProfile() {
             />
             <div className="min-w-0">
               <h3 className="text-xl">{f.name.trim() || 'Your business name'}</h3>
-              <p className="text-sm font-medium">{f.category || 'Category'}</p>
+              <span className="mt-0.5 inline-block rounded-full bg-blush/25 px-2.5 py-0.5 text-xs font-semibold text-rose">
+                {f.category || 'Category'}
+              </span>
             </div>
           </div>
-          <p className="mt-2">{f.description.trim() || 'Your description will show here.'}</p>
-          {f.contact.trim() && <p className="mt-2 text-sm">Contact: {f.contact.trim()}</p>}
+          <p className="mt-3 text-sm text-cocoa/80">
+            {f.description.trim() || 'Your description will show here.'}
+          </p>
+          {f.contact.trim() && (
+            <p className="mt-2.5 text-xs font-medium text-cocoa/70">Contact: {f.contact.trim()}</p>
+          )}
         </div>
         {tenant && (
           <Link
             to={`/tenants/${tenant.id}`}
-            className="mt-3 inline-block text-sm font-semibold underline"
+            className="mt-4 inline-flex items-center text-sm font-semibold text-rose hover:underline"
           >
-            View public profile
+            View public profile →
           </Link>
         )}
       </Card>

@@ -67,27 +67,27 @@ function StatusList({ tenant }) {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-xl">{event?.name ?? 'Event removed'}</h2>
-                    <p className="text-sm text-cocoa/70">{event ? formatDate(event.date) : ''}</p>
+                    <p className="text-sm text-cocoa/65">{event ? formatDate(event.date) : ''}</p>
                   </div>
                   <StatusBadge status={application.status} />
                 </div>
 
                 <StatusTimeline application={application} />
 
-                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <div className="mt-4 grid gap-4 rounded-xl bg-paper/60 p-3.5 sm:grid-cols-3">
                   <Stat label="Submitted" value={formatDateTime(application.submittedAt)} />
                   <Stat label="Tent preference" value={application.preferredTentId ?? 'None'} />
                   <Stat label="Assigned tent" value={application.tentId ?? 'Not assigned yet'} />
                 </div>
 
                 {application.remarks && (
-                  <div className="mt-4 rounded-md bg-blush/20 p-3 text-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-cocoa/60">
+                  <div className="mt-4 rounded-xl border border-blush/40 bg-blush/15 p-3.5 text-sm">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-cocoa/60">
                       {application.status === 'Rejected'
                         ? 'Reason from the organizer'
                         : "Organizer's note"}
                     </p>
-                    <p className="mt-1">{application.remarks}</p>
+                    <p className="mt-1 text-cocoa">{application.remarks}</p>
                   </div>
                 )}
 
@@ -102,23 +102,22 @@ function StatusList({ tenant }) {
                   </Button>
                 )}
                 {application.status === 'Approved' && (
-                  <p className="mt-4 text-sm">
-                    Approved!{' '}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3 text-sm text-sky-900">
+                    <span>Approved! Confirm your reservation to keep your tent.</span>
                     <Link to="/reservations" className="font-semibold text-rose hover:underline">
-                      Confirm your reservation
-                    </Link>{' '}
-                    to keep your tent.
-                  </p>
+                      Confirm reservation →
+                    </Link>
+                  </div>
                 )}
               </Card>
             )
           })}
         </div>
       ) : (
-        <Card className="text-center text-sm">
+        <Card className="py-10 text-center text-sm text-cocoa/70">
           You have not applied for any event yet.{' '}
           <Link to="/apply" className="font-semibold text-rose hover:underline">
-            Apply for a tent
+            Apply for a tent →
           </Link>
         </Card>
       )}

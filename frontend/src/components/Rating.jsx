@@ -38,10 +38,10 @@ export function RatingPanel({ targetType, targetId }) {
 
   return (
     <Card>
-      <h2 className="text-base uppercase tracking-wide text-cocoa/60">Ratings</h2>
-      <div className="mt-2 flex items-center gap-2">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-cocoa/55">Ratings</h2>
+      <div className="mt-2.5 flex items-center gap-2.5">
         <Stars value={average} />
-        <span className="text-sm">
+        <span className="text-sm font-medium text-cocoa/80">
           {count
             ? `${average.toFixed(1)} · ${count} rating${count === 1 ? '' : 's'}`
             : 'No ratings yet'}
@@ -49,11 +49,11 @@ export function RatingPanel({ targetType, targetId }) {
       </div>
 
       {role === 'User' && (
-        <div className="mt-3 border-t border-cocoa/10 pt-3">
-          <p className="text-sm font-medium">
+        <div className="mt-3.5 border-t border-cocoa/10 pt-3.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-cocoa/60">
             {mine ? 'Your rating' : 'Rate this ' + targetType.toLowerCase()}
           </p>
-          <div className="mt-1 flex gap-1" role="group" aria-label="Your rating">
+          <div className="mt-1.5 flex gap-1.5" role="group" aria-label="Your rating">
             {SCORES.map((n) => (
               <button
                 key={n}
@@ -62,7 +62,7 @@ export function RatingPanel({ targetType, targetId }) {
                 disabled={busy}
                 aria-label={`${n} star${n === 1 ? '' : 's'}`}
                 aria-pressed={n === mine}
-                className={`text-2xl leading-none ${n <= mine ? 'text-rose' : 'text-cocoa/30 hover:text-rose'}`}
+                className={`cursor-pointer text-2xl leading-none transition-transform hover:scale-110 disabled:cursor-not-allowed ${n <= mine ? 'text-rose' : 'text-cocoa/25 hover:text-rose'}`}
               >
                 {n <= mine ? '★' : '☆'}
               </button>
@@ -71,7 +71,7 @@ export function RatingPanel({ targetType, targetId }) {
         </div>
       )}
       {role === 'Visitor' && (
-        <p className="mt-3 border-t border-cocoa/10 pt-3 text-sm">
+        <p className="mt-3.5 border-t border-cocoa/10 pt-3.5 text-sm text-cocoa/75">
           <Link to="/login" className="font-semibold text-rose hover:underline">
             Log in
           </Link>{' '}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import PageHeader from '../../components/PageHeader'
-import { Button, Input, Modal, Stat, StatusBadge, Table } from '../../components/ui'
+import { Button, Card, Input, Modal, Stat, StatusBadge, Table } from '../../components/ui'
 import { useApp } from '../../context/AppContext'
 import { useFeedback } from '../../context/FeedbackContext'
 import useBusy from '../../hooks/useBusy'
@@ -54,11 +54,16 @@ export default function Tenants() {
       key: 'actions',
       label: '',
       render: (t) => (
-        <div className="flex gap-2">
-          <Button variant="ghost" onClick={() => setOpenId(t.id)}>
+        <div className="flex justify-end gap-1.5">
+          <Button variant="ghost" className="px-3 py-1.5 text-xs" onClick={() => setOpenId(t.id)}>
             View
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={() => toggle(t)}>
+          <Button
+            variant="ghost"
+            className="px-3 py-1.5 text-xs"
+            disabled={busy}
+            onClick={() => toggle(t)}
+          >
             {isActive(t) ? 'Deactivate' : 'Activate'}
           </Button>
         </div>
@@ -67,17 +72,19 @@ export default function Tenants() {
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Tenants"
         subtitle="Deactivated tenants are hidden from the public pages but keep their history."
       />
-      <Input
-        label="Search tenants"
-        placeholder="Business, category or contact"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <Card>
+        <Input
+          label="Search tenants"
+          placeholder="Business, category or contact"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </Card>
       <Table
         columns={columns}
         rows={rows}
@@ -103,7 +110,7 @@ function TenantDetails({ tenant }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-xl bg-paper/70 p-4 sm:grid-cols-3">
         <Stat label="Category" value={tenant.category} />
         <Stat label="Contact" value={tenant.contact || 'Not provided'} />
         <Stat

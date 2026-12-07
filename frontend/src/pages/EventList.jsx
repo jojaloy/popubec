@@ -46,7 +46,7 @@ export default function EventList() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Events"
         subtitle="Browse every pop-up event and see how many tents are still free."
@@ -59,48 +59,50 @@ export default function EventList() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_220px]">
-        <Input
-          label="Search events"
-          placeholder="Name, location or description"
-          value={query}
-          onChange={(e) => change(setQuery)(e.target.value)}
-        />
-        <Select label="Sort by" value={sort} onChange={(e) => change(setSort)(e.target.value)}>
-          {SORTS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </Select>
-      </div>
-
-      {chips.length > 2 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-          {chips.map((chip) => (
-            <button
-              key={chip.value}
-              type="button"
-              aria-pressed={status === chip.value}
-              onClick={() => change(setStatus)(chip.value)}
-              className={`rounded-full border px-3 py-1 text-sm font-medium ${
-                status === chip.value
-                  ? 'border-rose bg-rose text-white'
-                  : 'border-cocoa/25 bg-white hover:bg-cocoa/5'
-              }`}
-            >
-              {chip.label} ({chip.count})
-            </button>
-          ))}
+      <Card className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-[1fr_220px]">
+          <Input
+            label="Search events"
+            placeholder="Name, location or description"
+            value={query}
+            onChange={(e) => change(setQuery)(e.target.value)}
+          />
+          <Select label="Sort by" value={sort} onChange={(e) => change(setSort)(e.target.value)}>
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </Select>
         </div>
-      )}
+
+        {chips.length > 2 && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+            {chips.map((chip) => (
+              <button
+                key={chip.value}
+                type="button"
+                aria-pressed={status === chip.value}
+                onClick={() => change(setStatus)(chip.value)}
+                className={`cursor-pointer rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
+                  status === chip.value
+                    ? 'border-rose bg-rose text-white shadow-xs'
+                    : 'border-cocoa/15 bg-paper text-cocoa/80 hover:border-cocoa/30 hover:bg-cocoa/5'
+                }`}
+              >
+                {chip.label} ({chip.count})
+              </button>
+            ))}
+          </div>
+        )}
+      </Card>
 
       {results.length ? (
         <>
-          <p className="text-sm" aria-live="polite">
+          <p className="text-xs font-medium text-cocoa/60" aria-live="polite">
             Showing {shown.length} of {results.length} event{results.length === 1 ? '' : 's'}
           </p>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((event) => (
               <li key={event.id} className="flex">
                 <EventCard event={event} tents={summarizeTents(tentsOf(event.id))} />
@@ -108,7 +110,7 @@ export default function EventList() {
             ))}
           </ul>
           {shown.length < results.length && (
-            <div className="text-center">
+            <div className="pt-2 text-center">
               <Button variant="ghost" onClick={() => setLimit(limit + PAGE_SIZE)}>
                 Show more ({results.length - shown.length} left)
               </Button>
@@ -116,14 +118,14 @@ export default function EventList() {
           )}
         </>
       ) : (
-        <Card className="text-center text-sm">
+        <Card className="py-10 text-center text-sm text-cocoa/70">
           {events.length ? (
             <>
               No events match your search.{' '}
               <button
                 type="button"
                 onClick={clear}
-                className="font-semibold text-rose hover:underline"
+                className="cursor-pointer font-semibold text-rose hover:underline"
               >
                 Clear filters
               </button>
@@ -144,50 +146,51 @@ function EventCard({ event, tents }) {
   const percentFree = total ? Math.round((available / total) * 100) : 0
 
   return (
-    <Card className="flex w-full flex-col overflow-hidden">
-      {event.image && (
-        <img
-          src={event.image}
-          alt=""
-          className="-mx-5 -mt-5 mb-4 h-36 w-[calc(100%+2.5rem)] max-w-none object-cover"
-        />
-      )}
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-lg leading-snug">
-          <Link to={`/event/${event.id}`} className="hover:underline">
-            {event.name}
-          </Link>
-        </h2>
-        <StatusBadge status={event.status} />
-      </div>
+    <Card className="flex w-full flex-col overflow-hidden p-0 transition-all duration-150 hover:border-rose/30 hover:shadow-md">
+      {event.image && <img src={event.image} alt="" className="h-40 w-full object-cover" />}
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-lg leading-snug">
+            <Link to={`/event/${event.id}`} className="hover:text-rose hover:underline">
+              {event.name}
+            </Link>
+          </h2>
+          <StatusBadge status={event.status} />
+        </div>
 
-      <p className="mt-1 text-sm font-medium">
-        {formatDate(event.date)} · {formatTimeRange(event.startTime, event.endTime)}
-      </p>
-      <p className="text-sm text-cocoa/70">{event.venue}</p>
-      {event.description && <p className="mt-2 line-clamp-2 text-sm">{event.description}</p>}
-
-      <div className="mt-auto pt-4">
-        {open && (
-          <div className="mb-3">
-            <div
-              className="h-2 overflow-hidden rounded-full bg-cocoa/10"
-              role="img"
-              aria-label={`${available} of ${total} tents available`}
-            >
-              <div
-                className={`h-full rounded-full ${full ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                style={{ width: `${percentFree}%` }}
-              />
-            </div>
-            <p className="mt-1 text-xs">
-              {full ? 'Fully booked' : `${available} of ${total} tents available`}
-            </p>
-          </div>
+        <p className="mt-1.5 text-sm font-medium text-cocoa/85">
+          {formatDate(event.date)} · {formatTimeRange(event.startTime, event.endTime)}
+        </p>
+        <p className="text-sm text-cocoa/65">{event.venue}</p>
+        {event.description && (
+          <p className="mt-2.5 line-clamp-2 text-sm text-cocoa/75">{event.description}</p>
         )}
-        <Link to={`/event/${event.id}`} className="text-sm font-semibold text-rose hover:underline">
-          View event →
-        </Link>
+
+        <div className="mt-auto pt-4">
+          {open && (
+            <div className="mb-3 rounded-xl bg-paper/70 p-2.5">
+              <div
+                className="h-2 overflow-hidden rounded-full bg-cocoa/10"
+                role="img"
+                aria-label={`${available} of ${total} tents available`}
+              >
+                <div
+                  className={`h-full rounded-full ${full ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                  style={{ width: `${percentFree}%` }}
+                />
+              </div>
+              <p className="mt-1.5 text-xs font-medium text-cocoa/75">
+                {full ? 'Fully booked' : `${available} of ${total} tents available`}
+              </p>
+            </div>
+          )}
+          <Link
+            to={`/event/${event.id}`}
+            className="inline-flex items-center text-sm font-semibold text-rose hover:underline"
+          >
+            View event →
+          </Link>
+        </div>
       </div>
     </Card>
   )

@@ -9,12 +9,15 @@ import { summarizeTents } from '../../lib/tents'
 
 function SummaryCard({ label, value, hint, to }) {
   return (
-    <Card>
-      <p className="text-xs font-semibold uppercase tracking-wide text-cocoa/60">{label}</p>
-      <p className="mt-1 font-display text-4xl font-semibold">{value}</p>
-      <p className="mt-1 text-sm">{hint}</p>
-      <Link to={to} className="mt-3 inline-block text-sm font-semibold text-rose hover:underline">
-        Open
+    <Card className="flex flex-col transition-all duration-150 hover:border-rose/25 hover:shadow-md">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-cocoa/55">{label}</p>
+      <p className="mt-1.5 font-display text-4xl font-semibold text-cocoa">{value}</p>
+      <p className="mt-1 text-sm text-cocoa/70">{hint}</p>
+      <Link
+        to={to}
+        className="mt-4 inline-flex items-center text-sm font-semibold text-rose hover:underline"
+      >
+        Open →
       </Link>
     </Card>
   )
@@ -66,12 +69,12 @@ export default function Dashboard() {
       {pending.length > 0 && (
         <Link
           to="/admin/applications?status=Pending"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 hover:bg-amber-100"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/90 px-5 py-3.5 text-sm font-medium text-amber-900 transition-colors hover:bg-amber-100/80"
         >
           <span>
             {pending.length} application{pending.length === 1 ? ' needs' : 's need'} your review
           </span>
-          <span className="font-semibold underline">Review now</span>
+          <span className="font-semibold underline">Review now →</span>
         </Link>
       )}
 
@@ -108,31 +111,48 @@ export default function Dashboard() {
             to="/admin/applications"
             className="text-sm font-semibold text-rose hover:underline"
           >
-            All applications
+            All applications →
           </Link>
         </div>
         {pending.length ? (
-          <Card className="divide-y divide-cocoa/10 p-0">
+          <Card className="divide-y divide-cocoa/10 overflow-hidden p-0">
             {pending.slice(0, 5).map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
+              <div
+                key={a.id}
+                className="flex flex-wrap items-center gap-3 px-5 py-3.5 text-sm transition-colors hover:bg-paper/60"
+              >
                 <span className="flex-1 font-semibold">
                   {tenants.find((t) => t.id === a.tenantId)?.name ?? 'Unknown tenant'}
                 </span>
-                <span>{events.find((e) => e.id === a.eventId)?.name}</span>
-                <span className="text-cocoa/60">{formatDate(a.submittedAt.slice(0, 10))}</span>
+                <span className="text-cocoa/80">
+                  {events.find((e) => e.id === a.eventId)?.name}
+                </span>
+                <span className="text-xs text-cocoa/55">
+                  {formatDate(a.submittedAt.slice(0, 10))}
+                </span>
+                <Link
+                  to={`/admin/applications?open=${a.id}`}
+                  className="text-xs font-semibold text-rose hover:underline"
+                >
+                  Review →
+                </Link>
               </div>
             ))}
           </Card>
         ) : (
-          <Card className="text-center text-sm">Nothing is waiting for review.</Card>
+          <Card className="py-8 text-center text-sm text-cocoa/65">
+            Nothing is waiting for review.
+          </Card>
         )}
       </section>
 
-      <div className="border-t border-cocoa/15 pt-4">
+      <div className="border-t border-cocoa/10 pt-5">
         <Button variant="ghost" loading={busy} loadingText="Resetting…" onClick={resetDemo}>
           Reset demo data
         </Button>
-        <p className="mt-1 text-xs">Demo only: this restores the sample data in the database.</p>
+        <p className="mt-1.5 text-xs text-cocoa/60">
+          Demo only: this restores the sample data in the database.
+        </p>
       </div>
     </div>
   )
