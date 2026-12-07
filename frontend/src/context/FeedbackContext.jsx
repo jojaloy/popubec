@@ -50,14 +50,19 @@ export function FeedbackProvider({ children }) {
           <div
             key={t.id}
             role={t.tone === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex items-start gap-3 rounded-md border px-4 py-3 text-sm shadow-lg ${
+            className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
               t.tone === 'error'
-                ? 'border-rose/40 bg-white text-rose'
-                : 'border-emerald-300 bg-white text-emerald-900'
+                ? 'border-rose/30 bg-white text-rose'
+                : 'border-emerald-200 bg-white text-emerald-900'
             }`}
           >
             <span className="flex-1">{t.text}</span>
-            <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss">
+            <button
+              type="button"
+              onClick={() => dismiss(t.id)}
+              aria-label="Dismiss"
+              className="cursor-pointer rounded p-0.5 opacity-60 transition-opacity hover:opacity-100"
+            >
               ✕
             </button>
           </div>

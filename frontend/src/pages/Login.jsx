@@ -21,9 +21,12 @@ export default function Login() {
     go(loc.state?.from || (r.user.role === 'Admin' ? '/admin' : '/'), { replace: true })
   }
   return (
-    <Card className="mx-auto max-w-md">
-      <h1 className="text-3xl">Log in</h1>
-      <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
+    <Card className="mx-auto max-w-md p-6 sm:p-7">
+      <div className="mb-5">
+        <h1 className="text-3xl">Log in</h1>
+        <p className="mt-1 text-sm text-cocoa/65">Welcome back to The Popubec.</p>
+      </div>
+      <form onSubmit={submit} className="space-y-4" noValidate>
         <Input
           label="Email"
           type="email"
@@ -39,7 +42,7 @@ export default function Login() {
           onChange={set('password')}
         />
         {err && (
-          <p role="alert" className="text-rose">
+          <p role="alert" className="rounded-xl bg-rose/10 px-3 py-2 text-xs font-medium text-rose">
             {err}
           </p>
         )}
@@ -47,16 +50,18 @@ export default function Login() {
           Log in
         </Button>
       </form>
-      <p className="mt-4 text-sm">
+      <p className="mt-5 text-center text-sm text-cocoa/75">
         New here?{' '}
-        <Link to="/register" className="font-semibold underline">
+        <Link to="/register" className="font-semibold text-rose hover:underline">
           Create an account
         </Link>
       </p>
-      <p className="mt-4 rounded-xl bg-blush/30 p-3 text-xs">
-        Demo accounts: admin@popubec.ph / admin123 · tenant@popubec.ph / tenant123 · user@popubec.ph
-        / user123
-      </p>
+      <div className="mt-5 rounded-xl border border-blush/40 bg-blush/20 p-3.5 text-xs leading-relaxed text-cocoa/80">
+        <p className="font-semibold text-cocoa">Demo accounts</p>
+        <p className="mt-1">
+          admin@popubec.ph / admin123 · tenant@popubec.ph / tenant123 · user@popubec.ph / user123
+        </p>
+      </div>
     </Card>
   )
 }

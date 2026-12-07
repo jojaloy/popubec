@@ -97,29 +97,41 @@ export default function Layout() {
         ? ['/event', 'See the event']
         : [role === 'Tenant' ? '/apply' : '/login', 'Apply for a tent']
   const link = ({ isActive }) =>
-    `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium ${isActive ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white'}`
+    `group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150 ${
+      isActive
+        ? 'bg-white/15 text-white shadow-xs ring-1 ring-white/15'
+        : 'text-white/75 hover:bg-white/10 hover:text-white'
+    }`
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-paper">
       {open && (
-        <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setOpen(false)} />
+        <div
+          className="fixed inset-0 z-40 bg-cocoa/45 backdrop-blur-[2px] md:hidden"
+          onClick={() => setOpen(false)}
+        />
       )}
       <aside
-        className={`${open ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-50 w-64 flex-col bg-cocoa text-white md:flex`}
+        className={`${open ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-50 w-64 flex-col bg-cocoa text-white shadow-xl md:flex md:shadow-none`}
       >
         <Link
           to="/"
           onClick={() => setOpen(false)}
-          className="flex h-16 items-center gap-3 border-b border-white/10 px-5"
+          className="flex h-16 items-center gap-3 border-b border-white/10 px-5 transition-colors hover:bg-white/[0.04]"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-white">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white shadow-xs">
             <img src="/logo.png" alt="" className="h-7 w-7" />
           </span>
-          <span className="font-display text-lg font-semibold">the popubec</span>
+          <div className="min-w-0">
+            <span className="block font-display text-lg font-semibold leading-tight">
+              the popubec
+            </span>
+            <span className="block text-[11px] text-white/55">Community flea market</span>
+          </div>
         </Link>
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" onClick={() => setOpen(false)}>
+        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5" onClick={() => setOpen(false)}>
           {groups.map((g) => (
             <div key={g.title}>
-              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-white/40">
+              <p className="mb-2 px-3.5 text-[11px] font-semibold uppercase tracking-widest text-white/45">
                 {g.title}
               </p>
               <div className="space-y-1">
@@ -138,10 +150,10 @@ export default function Layout() {
                     }
                   >
                     <Icon d={d} />
-                    {label}
+                    <span className="truncate">{label}</span>
                     {to === '/admin/applications' && pendingCount > 0 && (
                       <span
-                        className="ml-auto rounded-full bg-rose px-2 py-0.5 text-xs font-semibold text-white"
+                        className="ml-auto rounded-full bg-rose px-2 py-0.5 text-xs font-semibold text-white shadow-xs"
                         aria-label={`${pendingCount} waiting for review`}
                       >
                         {pendingCount}
@@ -153,19 +165,19 @@ export default function Layout() {
             </div>
           ))}
         </nav>
-        <div className="border-t border-white/10 p-4">
+        <div className="border-t border-white/10 p-3.5">
           {user ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 rounded-xl bg-white/[0.07] p-2">
               <Link
                 to={role === 'Tenant' ? '/profile/edit' : '/account'}
                 onClick={() => setOpen(false)}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:bg-white/10"
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 transition-colors hover:bg-white/10"
                 title="Edit my profile"
               >
                 <Avatar src={user.avatar} name={user.name} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{user.name}</p>
-                  <p className="text-xs text-white/60">{role}</p>
+                  <p className="truncate text-sm font-semibold leading-tight">{user.name}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-blush">{role}</p>
                 </div>
               </Link>
               <button
@@ -176,7 +188,7 @@ export default function Layout() {
                 }}
                 aria-label="Log out"
                 title="Log out"
-                className="rounded-md p-2 text-white/70 hover:bg-white/10 hover:text-white"
+                className="cursor-pointer rounded-lg p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Icon d={P.out} />
               </button>
@@ -185,14 +197,14 @@ export default function Layout() {
             <div className="flex gap-2">
               <Link
                 to="/login"
-                className="flex-1 rounded-md border border-white/30 py-2 text-center text-sm font-semibold hover:bg-white/10"
+                className="flex-1 rounded-xl border border-white/25 py-2 text-center text-sm font-semibold transition-colors hover:bg-white/10"
                 onClick={() => setOpen(false)}
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="flex-1 rounded-md bg-blush py-2 text-center text-sm font-semibold text-cocoa"
+                className="flex-1 rounded-xl bg-blush py-2 text-center text-sm font-semibold text-cocoa transition-colors hover:bg-blush/90"
                 onClick={() => setOpen(false)}
               >
                 Sign up
@@ -202,25 +214,25 @@ export default function Layout() {
         </div>
       </aside>
       <div className="flex min-h-screen flex-col md:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-cocoa/15 bg-white px-4 md:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-cocoa/10 bg-white/90 px-4 backdrop-blur-md md:px-8 lg:px-10">
           <button
             onClick={() => setOpen(true)}
             aria-label="Open menu"
-            className="rounded-md p-2 hover:bg-cocoa/5 md:hidden"
+            className="cursor-pointer rounded-xl p-2 text-cocoa transition-colors hover:bg-cocoa/5 md:hidden"
           >
             <Icon d={P.menu} />
           </button>
-          <p className="flex-1 truncate font-display text-lg font-semibold">
+          <p className="flex-1 truncate font-display text-lg font-semibold text-cocoa">
             {current ? current[1] : 'The Popubec'}
           </p>
           <Link to={cta[0]}>
-            <Button className="hidden sm:block">{cta[1]}</Button>
+            <Button className="hidden sm:inline-flex">{cta[1]}</Button>
           </Link>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 md:px-8 lg:px-10">
           <Outlet />
         </main>
-        <footer className="border-t border-cocoa/15 bg-white py-4 text-center text-xs text-cocoa/70">
+        <footer className="border-t border-cocoa/10 bg-white/70 py-5 text-center text-xs text-cocoa/60">
           The Popubec · Community flea market · Cebu City
         </footer>
       </div>

@@ -50,10 +50,15 @@ function ReservationList({ tenant }) {
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="My reservations"
         subtitle="Approved applications hold a tent for you. Confirm to lock it in."
+        action={
+          <Link to="/status">
+            <Button variant="ghost">My applications</Button>
+          </Link>
+        }
       />
       {error && <Notice tone="error">{error}</Notice>}
       <Table
@@ -61,10 +66,10 @@ function ReservationList({ tenant }) {
         rows={rows}
         empty="No reservations yet. A reservation appears here once the organizer approves your application."
       />
-      <p className="text-sm">
+      <p className="text-sm text-cocoa/70">
         Waiting on a decision?{' '}
         <Link to="/status" className="font-semibold text-rose hover:underline">
-          See my applications
+          See my applications →
         </Link>
       </p>
     </div>

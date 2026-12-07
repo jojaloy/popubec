@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../../components/PageHeader'
 import {
   Button,
+  Card,
   Input,
   Modal,
   Notice,
@@ -119,15 +120,21 @@ export default function Applications() {
       key: 'actions',
       label: '',
       render: (a) => (
-        <Button variant="ghost" onClick={() => setOpenId(a.id)}>
-          {a.status === 'Pending' ? 'Review' : 'View'}
-        </Button>
+        <div className="flex justify-end">
+          <Button
+            variant={a.status === 'Pending' ? 'primary' : 'ghost'}
+            className="px-3 py-1.5 text-xs"
+            onClick={() => setOpenId(a.id)}
+          >
+            {a.status === 'Pending' ? 'Review' : 'View'}
+          </Button>
+        </div>
       ),
     },
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Applications"
         subtitle="Review tenant applications and keep tent allocation accurate."
@@ -138,35 +145,41 @@ export default function Applications() {
         }
       />
 
-      <Input
-        label="Search applications"
-        placeholder="Tenant, event, tent or contact person"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <Card className="space-y-4">
+        <Input
+          label="Search applications"
+          placeholder="Tenant, event, tent or contact person"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Select label="Event" value={eventFilter} onChange={(e) => setEventFilter(e.target.value)}>
-          <option value="all">All events</option>
-          {events.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.name}
-            </option>
-          ))}
-        </Select>
-        <Select
-          label="Status"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="all">All statuses</option>
-          {APPLICATION_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </Select>
-      </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Select
+            label="Event"
+            value={eventFilter}
+            onChange={(e) => setEventFilter(e.target.value)}
+          >
+            <option value="all">All events</option>
+            {events.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            label="Status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="all">All statuses</option>
+            {APPLICATION_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </Card>
 
       <Table
         columns={columns}
@@ -228,7 +241,7 @@ function ReviewPanel({ application, onClose, onDone }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-xl bg-paper/70 p-4 sm:grid-cols-3">
         <Stat label="Tenant" value={tenant?.name} />
         <Stat label="Event" value={event?.name} />
         <Stat label="Status" value={<StatusBadge status={application.status} />} />

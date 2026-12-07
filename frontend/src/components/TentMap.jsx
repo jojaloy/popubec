@@ -35,9 +35,13 @@ export default function TentMap({ tents, selectedId = null, onSelect, action }) 
               aria-pressed={selecting ? picked : undefined}
               aria-label={`Tent ${tent.id}, ${tent.status}`}
               title={`${tent.id} · ${tent.status}`}
-              className={`grid aspect-square place-items-center rounded-md border text-xs font-semibold ${tentTone(tent)} ${
-                picked ? 'ring-2 ring-rose ring-offset-1' : ''
-              } ${selecting && tent.status !== 'Available' ? 'cursor-not-allowed opacity-50' : 'hover:brightness-95'}`}
+              className={`grid aspect-square place-items-center rounded-xl border text-xs font-semibold transition-all duration-150 ${tentTone(tent)} ${
+                picked ? 'scale-105 ring-2 ring-rose ring-offset-2' : ''
+              } ${
+                selecting && tent.status !== 'Available'
+                  ? 'cursor-not-allowed opacity-45'
+                  : 'cursor-pointer hover:-translate-y-0.5 hover:shadow-xs'
+              }`}
             >
               {tent.number}
             </button>
@@ -45,10 +49,13 @@ export default function TentMap({ tents, selectedId = null, onSelect, action }) 
         })}
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Legend">
+      <ul
+        className="mt-4 flex flex-wrap gap-x-4 gap-y-2 rounded-xl bg-paper/70 px-3.5 py-2.5 text-xs text-cocoa/80"
+        aria-label="Legend"
+      >
         {TENT_LEGEND.map((item) => (
-          <li key={item.label} className="flex items-center gap-1.5">
-            <span className={`h-3 w-3 rounded-sm border ${item.className}`} />
+          <li key={item.label} className="flex items-center gap-1.5 font-medium">
+            <span className={`h-3 w-3 rounded border ${item.className}`} />
             {item.label}
           </li>
         ))}
