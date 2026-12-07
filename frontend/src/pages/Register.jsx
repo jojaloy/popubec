@@ -29,9 +29,12 @@ export default function Register() {
     setErrs(v)
   }
   return (
-    <Card className="mx-auto max-w-md">
-      <h1 className="text-3xl">Create an account</h1>
-      <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
+    <Card className="mx-auto max-w-md p-6 sm:p-7">
+      <div className="mb-5">
+        <h1 className="text-3xl">Create an account</h1>
+        <p className="mt-1 text-sm text-cocoa/65">Join as a shopper or small business tenant.</p>
+      </div>
+      <form onSubmit={submit} className="space-y-4" noValidate>
         <Select label="I am joining as" value={f.role} onChange={set('role')}>
           <option value="User">A shopper (browse events and tenants)</option>
           <option value="Tenant">A business owner (rent a tent)</option>
@@ -70,13 +73,13 @@ export default function Register() {
           Sign up
         </Button>
       </form>
-      <p className="mt-4 text-sm">
+      <p className="mt-5 text-center text-sm text-cocoa/75">
         Already registered?{' '}
-        <Link to="/login" className="font-semibold underline">
+        <Link to="/login" className="font-semibold text-rose hover:underline">
           Log in
         </Link>
       </p>
-      <p className="mt-3 text-xs">
+      <p className="mt-4 rounded-xl bg-paper px-3 py-2.5 text-center text-xs text-cocoa/65">
         Demo only: accounts are stored in this browser. Do not use a real password.
       </p>
     </Card>

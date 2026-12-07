@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import PageHeader from '../components/PageHeader'
 import { useApp } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useFeedback } from '../context/FeedbackContext'
@@ -18,14 +19,14 @@ export default function MyProducts() {
   const tenant = tenants.find((t) => t.id === user.tenantId)
   if (!tenant)
     return (
-      <Card className="mx-auto max-w-xl">
+      <Card className="mx-auto max-w-xl p-6 text-center">
         <h1 className="text-2xl">My products</h1>
-        <p className="mt-2 text-sm">
+        <p className="mt-2 text-sm text-cocoa/75">
           Set up your business profile first, then you can list products.
         </p>
         <Link
           to="/profile/edit"
-          className="mt-3 inline-block text-sm font-semibold text-rose hover:underline"
+          className="mt-4 inline-flex items-center justify-center rounded-xl bg-rose px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-rose/20 transition-colors hover:bg-rose/90"
         >
           Go to My profile
         </Link>
@@ -83,18 +84,31 @@ export default function MyProducts() {
       label: '',
       render: (p) => <Avatar src={p.image} name={p.name} square className="h-12 w-12" />,
     },
-    { key: 'name', label: 'Product' },
-    { key: 'price', label: 'Price', render: (p) => peso(p.price) },
+    {
+      key: 'name',
+      label: 'Product',
+      render: (p) => <span className="font-semibold">{p.name}</span>,
+    },
+    {
+      key: 'price',
+      label: 'Price',
+      render: (p) => <span className="font-medium text-rose">{peso(p.price)}</span>,
+    },
     { key: 'description', label: 'Description' },
     {
       key: 'actions',
       label: '',
       render: (p) => (
-        <div className="flex gap-2">
-          <Button variant="ghost" onClick={() => open(p)}>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" className="px-3 py-1.5 text-xs" onClick={() => open(p)}>
             Edit
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={() => remove(p)}>
+          <Button
+            variant="ghost"
+            className="px-3 py-1.5 text-xs"
+            disabled={busy}
+            onClick={() => remove(p)}
+          >
             Delete
           </Button>
         </div>
@@ -102,14 +116,12 @@ export default function MyProducts() {
     },
   ]
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl">My products</h1>
-          <p className="text-sm">What visitors will see on your public profile.</p>
-        </div>
-        <Button onClick={() => open(null)}>Add product</Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="My products"
+        subtitle="What visitors will see on your public profile."
+        action={<Button onClick={() => open(null)}>Add product</Button>}
+      />
       <Table columns={columns} rows={mine} empty="No products yet. Add your first one." />
       <Modal
         open={editing !== null}

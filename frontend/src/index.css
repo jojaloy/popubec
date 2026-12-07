@@ -5,11 +5,13 @@
   --color-rose: #b04a6b;
   --color-paper: #f8f6f2;
   --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 body {
   background: var(--color-paper);
   color: var(--color-cocoa);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 h1,

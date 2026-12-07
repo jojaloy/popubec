@@ -25,8 +25,11 @@ export default function TenantProfile() {
     .filter((a) => a.tenantId === tenant.id && HOLDING.includes(a.status))
     .map((a) => ({ application: a, event: events.find((e) => e.id === a.eventId) }))
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <Link to="/tenants" className="text-sm font-semibold text-rose hover:underline">
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Link
+        to="/tenants"
+        className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-rose shadow-2xs ring-1 ring-cocoa/10 transition-colors hover:bg-paper"
+      >
         ← All tenants
       </Link>
       <Card>
@@ -34,15 +37,15 @@ export default function TenantProfile() {
           <Avatar src={tenant.image} name={tenant.name} square className="h-16 w-16 text-2xl" />
           <div className="min-w-0">
             <h1 className="text-3xl">{tenant.name}</h1>
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose">
+            <span className="mt-1 inline-block rounded-full bg-blush/25 px-3 py-0.5 text-xs font-semibold text-rose">
               {tenant.category}
-            </p>
+            </span>
           </div>
         </div>
-        <p className="mt-4">
+        <p className="mt-4 text-sm leading-relaxed text-cocoa/80">
           {tenant.description || 'This tenant has not added a description yet.'}
         </p>
-        <div className="mt-5 grid gap-4 border-t border-cocoa/10 pt-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 rounded-xl bg-paper/70 p-4 sm:grid-cols-2">
           <Stat label="Contact" value={tenant.contact || 'Not provided'} />
           <Stat
             label="Joining"
@@ -60,26 +63,24 @@ export default function TenantProfile() {
       <section>
         <h2 className="mb-3 text-xl">Products</h2>
         {items.length ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {items.map((p) => (
-              <Card key={p.id}>
-                {p.image && (
-                  <img
-                    src={p.image}
-                    alt={p.name}
-                    className="mb-3 h-40 w-full rounded-md object-cover"
-                  />
-                )}
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-base">{p.name}</h3>
-                  <span className="shrink-0 font-semibold text-rose">{peso(p.price)}</span>
+              <Card key={p.id} className="overflow-hidden p-0">
+                {p.image && <img src={p.image} alt={p.name} className="h-44 w-full object-cover" />}
+                <div className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-base">{p.name}</h3>
+                    <span className="shrink-0 rounded-full bg-blush/25 px-2.5 py-0.5 text-xs font-semibold text-rose">
+                      {peso(p.price)}
+                    </span>
+                  </div>
+                  {p.description && <p className="mt-1.5 text-sm text-cocoa/75">{p.description}</p>}
                 </div>
-                {p.description && <p className="mt-1 text-sm">{p.description}</p>}
               </Card>
             ))}
           </div>
         ) : (
-          <Card className="text-center text-sm">No products listed yet.</Card>
+          <Card className="py-8 text-center text-sm text-cocoa/65">No products listed yet.</Card>
         )}
       </section>
     </div>

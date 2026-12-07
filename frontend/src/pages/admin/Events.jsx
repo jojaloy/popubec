@@ -4,6 +4,7 @@ import PageHeader from '../../components/PageHeader'
 import {
   Avatar,
   Button,
+  Card,
   ImageField,
   Input,
   Modal,
@@ -137,21 +138,36 @@ export default function Events() {
       key: 'actions',
       label: '',
       render: (e) => (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap justify-end gap-1.5">
           <Link to={`/admin/applications?event=${e.id}`}>
-            <Button variant="ghost">
+            <Button variant="ghost" className="px-3 py-1.5 text-xs">
               Applications ({applications.filter((a) => a.eventId === e.id).length})
             </Button>
           </Link>
-          <Button variant="ghost" disabled={busy} onClick={() => open(e)}>
+          <Button
+            variant="ghost"
+            className="px-3 py-1.5 text-xs"
+            disabled={busy}
+            onClick={() => open(e)}
+          >
             Edit
           </Button>
           {e.status === 'Draft' && (
-            <Button variant="ghost" disabled={busy} onClick={() => publish(e)}>
+            <Button
+              variant="ghost"
+              className="px-3 py-1.5 text-xs"
+              disabled={busy}
+              onClick={() => publish(e)}
+            >
               Publish
             </Button>
           )}
-          <Button variant="ghost" disabled={busy} onClick={() => remove(e)}>
+          <Button
+            variant="ghost"
+            className="px-3 py-1.5 text-xs"
+            disabled={busy}
+            onClick={() => remove(e)}
+          >
             Delete
           </Button>
         </div>
@@ -160,32 +176,34 @@ export default function Events() {
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Events"
         subtitle="Create pop-up events, set how many tents they have, and publish them."
         action={<Button onClick={() => open(null)}>New event</Button>}
       />
-      <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
-        <Input
-          label="Search events"
-          placeholder="Name, location or description"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <Select
-          label="Status"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="all">All statuses</option>
-          {EVENT_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <Card>
+        <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
+          <Input
+            label="Search events"
+            placeholder="Name, location or description"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <Select
+            label="Status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="all">All statuses</option>
+            {EVENT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </Card>
       <Table
         columns={columns}
         rows={rows}

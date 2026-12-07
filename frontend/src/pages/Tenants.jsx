@@ -43,55 +43,57 @@ export default function Tenants() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         title="Tenants"
         subtitle="Find the small businesses joining our pop-ups. Search by name, category or product."
       />
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_220px]">
-        <Input
-          label="Search tenants"
-          type="search"
-          placeholder="Name, category, product or contact"
-          value={query}
-          onChange={(e) => change(setQuery)(e.target.value)}
-        />
-        <Select label="Sort by" value={sort} onChange={(e) => change(setSort)(e.target.value)}>
-          {TENANT_SORTS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </Select>
-      </div>
-
-      {chips.length > 2 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-          {chips.map((chip) => (
-            <button
-              key={chip.value}
-              type="button"
-              aria-pressed={category === chip.value}
-              onClick={() => change(setCategory)(chip.value)}
-              className={`rounded-full border px-3 py-1 text-sm font-medium ${
-                category === chip.value
-                  ? 'border-rose bg-rose text-white'
-                  : 'border-cocoa/25 bg-white hover:bg-cocoa/5'
-              }`}
-            >
-              {chip.label} ({chip.count})
-            </button>
-          ))}
+      <Card className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-[1fr_220px]">
+          <Input
+            label="Search tenants"
+            type="search"
+            placeholder="Name, category, product or contact"
+            value={query}
+            onChange={(e) => change(setQuery)(e.target.value)}
+          />
+          <Select label="Sort by" value={sort} onChange={(e) => change(setSort)(e.target.value)}>
+            {TENANT_SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </Select>
         </div>
-      )}
+
+        {chips.length > 2 && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            {chips.map((chip) => (
+              <button
+                key={chip.value}
+                type="button"
+                aria-pressed={category === chip.value}
+                onClick={() => change(setCategory)(chip.value)}
+                className={`cursor-pointer rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
+                  category === chip.value
+                    ? 'border-rose bg-rose text-white shadow-xs'
+                    : 'border-cocoa/15 bg-paper text-cocoa/80 hover:border-cocoa/30 hover:bg-cocoa/5'
+                }`}
+              >
+                {chip.label} ({chip.count})
+              </button>
+            ))}
+          </div>
+        )}
+      </Card>
 
       {results.length ? (
         <>
-          <p className="text-sm" aria-live="polite">
+          <p className="text-xs font-medium text-cocoa/60" aria-live="polite">
             Showing {shown.length} of {results.length} tenant{results.length === 1 ? '' : 's'}
           </p>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((tenant) => (
               <li key={tenant.id} className="flex">
                 <TenantCard
@@ -103,7 +105,7 @@ export default function Tenants() {
             ))}
           </ul>
           {shown.length < results.length && (
-            <div className="text-center">
+            <div className="pt-2 text-center">
               <Button variant="ghost" onClick={() => setLimit(limit + PAGE_SIZE)}>
                 Show more ({results.length - shown.length} left)
               </Button>
@@ -111,14 +113,14 @@ export default function Tenants() {
           )}
         </>
       ) : (
-        <Card className="text-center text-sm">
+        <Card className="py-10 text-center text-sm text-cocoa/70">
           {tenants.length ? (
             <>
               No tenants match your search.{' '}
               <button
                 type="button"
                 onClick={clear}
-                className="font-semibold text-rose hover:underline"
+                className="cursor-pointer font-semibold text-rose hover:underline"
               >
                 Clear filters
               </button>
@@ -134,41 +136,43 @@ export default function Tenants() {
 
 function TenantCard({ tenant, rating, productCount }) {
   return (
-    <Card className="flex w-full flex-col">
-      <div className="flex items-start gap-3">
+    <Card className="flex w-full flex-col transition-all duration-150 hover:border-rose/30 hover:shadow-md">
+      <div className="flex items-start gap-3.5">
         <Avatar src={tenant.image} name={tenant.name} square className="h-12 w-12 text-lg" />
         <div className="min-w-0 flex-1">
           <h2 className="text-lg leading-snug">
-            <Link to={`/tenants/${tenant.id}`} className="hover:underline">
+            <Link to={`/tenants/${tenant.id}`} className="hover:text-rose hover:underline">
               {tenant.name}
             </Link>
           </h2>
-          <p className="text-xs font-semibold uppercase tracking-wide text-rose">
+          <span className="mt-1 inline-block rounded-full bg-blush/25 px-2.5 py-0.5 text-[11px] font-semibold text-rose">
             {tenant.category}
-          </p>
+          </span>
         </div>
       </div>
-      {tenant.description && <p className="mt-2 line-clamp-2 text-sm">{tenant.description}</p>}
+      {tenant.description && (
+        <p className="mt-3 line-clamp-2 text-sm text-cocoa/75">{tenant.description}</p>
+      )}
       <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-sm">
         <div className="flex items-center gap-2">
           {rating.count > 0 ? (
             <>
               <Stars value={rating.average} />
-              <span className="text-xs text-cocoa/70">
+              <span className="text-xs font-medium text-cocoa/70">
                 {rating.average.toFixed(1)} ({rating.count})
               </span>
             </>
           ) : (
-            <span className="text-xs text-cocoa/60">No ratings yet</span>
+            <span className="text-xs text-cocoa/55">No ratings yet</span>
           )}
         </div>
-        <span className="text-xs text-cocoa/70">
+        <span className="rounded-full bg-paper px-2.5 py-0.5 text-xs font-medium text-cocoa/70">
           {productCount} product{productCount === 1 ? '' : 's'}
         </span>
       </div>
       <Link
         to={`/tenants/${tenant.id}`}
-        className="mt-3 text-sm font-semibold text-rose hover:underline"
+        className="mt-3.5 border-t border-cocoa/10 pt-3 text-sm font-semibold text-rose hover:underline"
       >
         View profile →
       </Link>

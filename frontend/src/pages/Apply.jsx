@@ -102,9 +102,9 @@ function ApplicationForm({ tenant }) {
 
   if (!publishedEvents.length) {
     return (
-      <Card className="mx-auto max-w-xl text-center">
+      <Card className="mx-auto max-w-xl p-8 text-center">
         <h1 className="text-2xl">No events are open</h1>
-        <p className="mt-2 text-sm">There are no upcoming events to apply for yet.</p>
+        <p className="mt-2 text-sm text-cocoa/70">There are no upcoming events to apply for yet.</p>
       </Card>
     )
   }
@@ -164,7 +164,7 @@ function ApplicationForm({ tenant }) {
               onChange={set('businessSummary')}
               error={errors.businessSummary}
             />
-            <p className="-mt-3 text-right text-xs">
+            <p className="-mt-2.5 text-right text-xs text-cocoa/55">
               {f.businessSummary.length}/{MAX_SUMMARY}
             </p>
             <Textarea
@@ -182,9 +182,16 @@ function ApplicationForm({ tenant }) {
           </form>
         </Card>
 
-        <Card className="self-start">
-          <h2 className="text-xl">Tent preference (optional)</h2>
-          <p className="mb-3 mt-1 text-sm">
+        <Card className="self-start lg:sticky lg:top-24">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xl">Tent preference (optional)</h2>
+            {preferredTentId && (
+              <span className="rounded-full bg-blush/30 px-2.5 py-0.5 text-xs font-semibold text-rose">
+                Tent {preferredTentId}
+              </span>
+            )}
+          </div>
+          <p className="mb-4 mt-1 text-sm text-cocoa/70">
             Pick the tent you would like. The organizer may assign another one.{' '}
             {preferredTentId ? `Selected: ${preferredTentId}.` : 'None selected.'}
           </p>

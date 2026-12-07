@@ -51,7 +51,7 @@ export default function Event() {
 
   // What the tent details dialog offers next to a tent, depending on who is looking.
   const linkClass =
-    'inline-block rounded-md border border-rose bg-rose px-4 py-2 text-sm font-semibold text-white hover:bg-rose/90'
+    'inline-flex items-center justify-center rounded-xl border border-rose bg-rose px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-rose/20 transition-colors hover:bg-rose/90'
   const tentAction = (tent) => {
     if (role === 'Admin' && tent.application) {
       return (
@@ -74,7 +74,7 @@ export default function Event() {
     }
     if (role !== 'Tenant') return null
     const blocker = user.tenantId ? applicationBlocker(applications, event, user.tenantId) : null
-    if (blocker) return <p className="text-xs">{blocker}</p>
+    if (blocker) return <p className="text-xs text-cocoa/70">{blocker}</p>
     return (
       <Link to={target} className={linkClass}>
         Apply for tent {tent.id}
@@ -98,7 +98,7 @@ export default function Event() {
         <img
           src={event.image}
           alt={`${event.name} banner`}
-          className="h-48 w-full rounded-lg border border-cocoa/15 object-cover sm:h-64"
+          className="h-48 w-full rounded-2xl border border-cocoa/10 object-cover shadow-sm sm:h-64"
         />
       )}
 
@@ -111,12 +111,18 @@ export default function Event() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <Card>
-          <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cocoa/10 pb-4">
             <h2 className="text-xl">Tent map</h2>
-            <div className="flex gap-6 text-sm">
-              <Stat label="Total" value={total} />
-              <Stat label="Reserved" value={reserved} />
-              <Stat label="Available" value={available} />
+            <div className="flex flex-wrap gap-3 text-sm">
+              <div className="rounded-xl bg-paper px-3 py-1.5">
+                <Stat label="Total" value={total} />
+              </div>
+              <div className="rounded-xl bg-paper px-3 py-1.5">
+                <Stat label="Reserved" value={reserved} />
+              </div>
+              <div className="rounded-xl bg-paper px-3 py-1.5">
+                <Stat label="Available" value={available} />
+              </div>
             </div>
           </div>
           <div className="mt-4">
@@ -130,11 +136,11 @@ export default function Event() {
             {participants.length ? (
               <ul className="mt-3 divide-y divide-cocoa/10">
                 {participants.map(({ application, tenant }) => (
-                  <li key={application.id} className="flex items-center gap-3 py-2">
+                  <li key={application.id} className="flex items-center gap-3 py-2.5">
                     <div className="min-w-0 flex-1">
                       <Link
                         to={`/tenants/${tenant.id}`}
-                        className="block truncate text-sm font-semibold hover:underline"
+                        className="block truncate text-sm font-semibold hover:text-rose hover:underline"
                       >
                         {tenant.name}
                       </Link>
@@ -148,7 +154,7 @@ export default function Event() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm">No tenants have applied yet.</p>
+              <p className="mt-2 text-sm text-cocoa/65">No tenants have applied yet.</p>
             )}
           </Card>
           <RatingPanel targetType="Event" targetId={event.id} />
@@ -164,7 +170,7 @@ const MAX_PILLS = 4
 function EventSwitcher({ events, current }) {
   const go = useNavigate()
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <Card className="flex flex-wrap items-center gap-3 px-4 py-3">
       {events.length <= MAX_PILLS ? (
         <nav className="flex flex-wrap gap-2" aria-label="Events">
           {events.map((e) => (
@@ -172,10 +178,10 @@ function EventSwitcher({ events, current }) {
               key={e.id}
               to={`/event/${e.id}`}
               aria-current={e.id === current.id ? 'page' : undefined}
-              className={`rounded-full border px-3 py-1 text-sm font-medium ${
+              className={`rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
                 e.id === current.id
-                  ? 'border-rose bg-rose text-white'
-                  : 'border-cocoa/25 bg-white hover:bg-cocoa/5'
+                  ? 'border-rose bg-rose text-white shadow-xs'
+                  : 'border-cocoa/15 bg-paper text-cocoa/80 hover:border-cocoa/30 hover:bg-cocoa/5'
               }`}
             >
               {e.name}
@@ -183,12 +189,12 @@ function EventSwitcher({ events, current }) {
           ))}
         </nav>
       ) : (
-        <label className="flex items-center gap-2 text-sm font-medium">
+        <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cocoa/65">
           Event
           <select
             value={current.id}
             onChange={(e) => go(`/event/${e.target.value}`)}
-            className="max-w-64 rounded-md border border-cocoa/25 bg-white px-3 py-1.5 text-sm"
+            className="max-w-64 rounded-xl border border-cocoa/20 bg-white px-3 py-1.5 text-sm font-medium text-cocoa focus:border-rose focus:outline-none"
           >
             {events.map((e) => (
               <option key={e.id} value={e.id}>
@@ -201,7 +207,7 @@ function EventSwitcher({ events, current }) {
       <Link to="/events" className="ml-auto text-sm font-semibold text-rose hover:underline">
         All events →
       </Link>
-    </div>
+    </Card>
   )
 }
 
